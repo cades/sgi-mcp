@@ -48,7 +48,9 @@ npx cf workers secrets update MCP_KEY # 把剛才的鑰匙貼進去
 接到 Claude：Settings → Connectors → Add custom connector
 
 - 網址：`https://sgi-mcp.<你的子網域>.workers.dev/mcp`
-- 登入方式選 API key，送法選 `Authorization: Bearer`，貼上鑰匙
+- 登入方式選 No sign-in，在 Request headers 區塊選 `Authorization: Bearer`，貼上鑰匙（`Bearer` 前綴 Claude 會自己加）
+
+Request headers 目前是 beta，不是每個帳號都看得到。看不到的話，claude.ai 和手機暫時接不上，可以改用 Claude Code 或 Claude Desktop（見下一節的 `claude mcp add`，網址換成 Worker 的網址）。
 
 ## 在自己電腦上跑
 
