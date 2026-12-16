@@ -93,6 +93,17 @@ claude mcp add --transport http sgi http://localhost:8799/mcp \
   --header "Authorization: Bearer $(sed -n 's/^MCP_KEY=//p' .dev.vars)"
 ```
 
+## 接到其他 AI
+
+**Codex CLI**（OpenAI 的程式助理）可以接。鑰匙放在環境變數 `SGI_MCP_KEY`，Codex 會用 `Authorization: Bearer` 送出：
+
+```sh
+codex mcp add sgi --url https://sgi-mcp.<你的子網域>.workers.dev/mcp --bearer-token-env-var SGI_MCP_KEY
+echo 'export SGI_MCP_KEY=<你的鑰匙>' >> ~/.zshrc   # 開新的終端機視窗才會生效
+```
+
+**ChatGPT 網頁版**目前接不上。ChatGPT 的自訂 MCP server 只能用 OAuth 或不驗證，不能帶固定的鑰匙；這個 server 沒有鑰匙就一律拒絕。另外，OpenAI 說明頁目前只列 Business、Enterprise、Edu 方案可以加自訂 MCP server（[來源](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt)，2026-12 查）。
+
 ## 用的時候
 
 - 在那個對話裡**關掉 Claude 的網路搜尋**。程式沒辦法替你關；開著的話，AI 可能還是會去查其他網站。
