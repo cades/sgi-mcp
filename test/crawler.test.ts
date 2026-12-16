@@ -229,3 +229,40 @@ test("列表頁找到的連結也排進去抓；sitemap 外的頁一週後再檢
   await h.tick({ pagesPerRun: 10 });
   assert.deepEqual(web.calls.map((call) => call.url).sort(), [SITEMAP, FEED, `${ORIGIN}theme-1.html`].sort());
 });
+
+test("D1 不給寫（例如每日額度用完）：在發出任何請求之前就停下，不會每分鐘重抓網站", async () => {
+  const web = fakeWeb({ [SITEMAP]: sitemap([["a.html", "2026-01-01"]]), [`${ORIGIN}a.html`]: "A" });
+  const h = harness(web);
+  await h.tick();
+  web.calls.length = 0;
+  const refuseWrites = new Proxy(h.db, {
+    get(target, key) {
+      if (key !== "prepare") return Reflect.get(target, key);
+      return (sql: string) => {
+        if (!/^\s*(UPDATE|INSERT INTO (sites|pages|docs) )/.test(sql)) return target.prepare(sql);
+        const refuse = async () => {
+          throw new Error("Your account has exceeded D1's free tier daily row write limit.");
+        };
+        const statement = { bind: () => statement, all: refuse, first: refuse, run: refuse };
+        return statement;
+      };
+    },
+  });
+  const run = () => crawlTick(refuseWrites, [fakeSite()], web.fetchPage, { now: DAY * 100 + 60_000, sleep: async () => {} });
+  await assert.rejects(run(), /daily row write limit/);
+  h.advance(DAY);
+  await assert.rejects(
+    crawlTick(refuseWrites, [fakeSite()], web.fetchPage, { now: DAY * 102, sleep: async () => {} }),
+    /daily row write limit/,
+  );
+  assert.deepEqual(web.calls, []);
+});
+
+test("認領中的頁不會被重疊的下一次執行再抓一次", async () => {
+  const web = fakeWeb({ [SITEMAP]: sitemap([["a.html", "2026-01-01"], ["b.html", "2026-01-01"]]) });
+  const h = harness(web);
+  await h.tick();
+  h.db.raw.exec(`UPDATE pages SET due_at = ${DAY * 100 + CRAWL_DEFAULTS.retryAfterMs} WHERE url = '${ORIGIN}a.html'`);
+  const report = await h.tick({ pagesPerRun: 10 });
+  assert.deepEqual(report.action === "pages" && report.pages.map((page) => page.url), [`${ORIGIN}b.html`]);
+});

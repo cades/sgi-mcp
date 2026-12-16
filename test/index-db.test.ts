@@ -109,3 +109,10 @@ test("索引狀態：還沒看過 sitemap、還有幾頁到期沒抓", async () 
     ('a', 'daisakuikeda', 'sitemap', 1, 1, 0), ('b', 'daisakuikeda', 'sitemap', 1, 1, NULL), ('c', 'daisakuikeda', 'extra', 1, 1, 9000)`);
   assert.deepEqual(await indexStatus(db, "daisakuikeda", 1000), { checked: true, pending: 1 });
 });
+
+test("全文索引用大頁（少寫很多列），而且只設定一次", async () => {
+  const db = sqliteDb();
+  await ensureSchema(db);
+  await ensureSchema(db);
+  assert.deepEqual(db.raw.prepare("SELECT k, v FROM docs_fts_config WHERE k = 'pgsz'").all().map((row) => ({ ...row })), [{ k: "pgsz", v: 32000 }]);
+});

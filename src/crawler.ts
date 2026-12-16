@@ -41,24 +41,28 @@ export async function crawlTick(db: Db, sites: IndexedSite[], fetchPage: FetchPa
     const versionChanged = (state?.parser_version ?? 0) !== site.parserVersion;
     const due = !state || (state.retry_at !== null ? state.retry_at <= opts.now : versionChanged || state.checked_at <= opts.now - opts.sitemapEveryMs);
     if (due) {
-      const outcome = await refreshSitemap(db, site, state, versionChanged, fetchPage, opts).catch(async (error) => {
-        await db
-          .prepare("INSERT INTO sites (id, retry_at) VALUES (?1, ?2) ON CONFLICT (id) DO UPDATE SET retry_at = ?2")
-          .bind(site.id, opts.now + opts.sitemapRetryAfterMs)
-          .run();
-        return `失敗：${errorMessage(error)}`;
-      });
+      // Claim the retry before any request, so a run cut short (CPU limit, D1 write quota) cannot refetch every minute.
+      await db
+        .prepare("INSERT INTO sites (id, retry_at) VALUES (?1, ?2) ON CONFLICT (id) DO UPDATE SET retry_at = ?2")
+        .bind(site.id, opts.now + opts.sitemapRetryAfterMs)
+        .run();
+      const outcome = await refreshSitemap(db, site, state, versionChanged, fetchPage, opts).catch(
+        (error) => `失敗：${errorMessage(error)}`,
+      );
       return { action: "sitemap", site: site.id, outcome };
     }
   }
 
-  const { results: due } = await db
+  // Claiming pages before fetching them keeps overlapping runs apart and stops at once when D1 refuses writes.
+  const { results: claimed } = await db
     .prepare(
-      `SELECT url, site, origin, etag, failures FROM pages
-       WHERE due_at IS NOT NULL AND due_at <= ? ORDER BY priority, due_at, url LIMIT ?`,
+      `UPDATE pages SET due_at = ?3 WHERE url IN (
+         SELECT url FROM pages WHERE due_at IS NOT NULL AND due_at <= ?1 ORDER BY priority, due_at, url LIMIT ?2
+       ) RETURNING url, site, origin, etag, failures, priority`,
     )
-    .bind(opts.now, opts.pagesPerRun)
-    .all<PageRow>();
+    .bind(opts.now, opts.pagesPerRun, opts.now + opts.retryAfterMs)
+    .all<PageRow & { priority: number }>();
+  const due = claimed.sort((a, b) => a.priority - b.priority || a.url.localeCompare(b.url));
   const pages: { url: string; outcome: string }[] = [];
   for (const [index, page] of due.entries()) {
     if (index > 0) await opts.sleep(opts.delayMs);

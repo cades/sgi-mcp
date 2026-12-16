@@ -50,6 +50,8 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS docs_page ON docs(page_url)",
   "CREATE INDEX IF NOT EXISTS docs_site ON docs(site)",
   "CREATE VIRTUAL TABLE IF NOT EXISTS docs_fts USING fts5(title, body, content='docs', content_rowid='id', tokenize='trigram')",
+  // Large leaf pages: the default 1000 bytes makes each document cost about ten rows written, and free D1 allows 100,000 a day.
+  "INSERT INTO docs_fts(docs_fts, rank) SELECT 'pgsz', 32000 WHERE NOT EXISTS (SELECT 1 FROM docs_fts_config WHERE k = 'pgsz')",
   `CREATE TRIGGER IF NOT EXISTS docs_ai AFTER INSERT ON docs BEGIN
     INSERT INTO docs_fts(rowid, title, body) VALUES (new.id, new.title, new.body);
   END`,
