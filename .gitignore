@@ -1,0 +1,8 @@
+node_modules
+dist
+.cloudflare
+.wrangler
+.env*
+.dev.vars*
+# 有版權的真實網頁，只在本機開發用
+research
