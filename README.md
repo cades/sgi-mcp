@@ -4,6 +4,10 @@
 
 目的：避免 AI 查到其他宗派或偏頗的解釋，也避免它憑記憶亂編引文。
 
+**不會寫程式也能裝**：看[安裝說明](docs/install.md)，點按鈕部署、設一把鑰匙、接到 Claude，大約 15 分鐘，全部免費。
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/sgi-mcp)
+
 ## 查得到什麼
 
 | 來源 | 內容 | 出處類別 |
@@ -38,26 +42,30 @@ sokaglobal 和 daisakuikeda 沒有能用的站內搜尋，所以你自己的 Wor
 
 ## 自己架在 Cloudflare
 
-需要：Node.js 24 以上、免費的 Cloudflare 帳號。
+最簡單的是點上面的 Deploy to Cloudflare 按鈕，照[安裝說明](docs/install.md)做。
+
+用指令部署：需要 Node.js 24 以上、免費的 Cloudflare 帳號。
 
 ```sh
 git clone https://github.com/cades/sgi-mcp.git
 cd sgi-mcp
 npm install
-npx cf auth login                                         # 登入 Cloudflare
-printf 'MCP_KEY=%s\n' "$(openssl rand -hex 24)" > .dev.vars # 產生一把鑰匙（.dev.vars 不會被 commit）
-npx cf deploy --secrets-file .dev.vars                    # 部署，鑰匙一起送上去
-sed -n 's/^MCP_KEY=//p' .dev.vars                         # 印出鑰匙，等一下接 Claude 要用
+npx cf auth login                                            # 登入 Cloudflare
+npx cf deploy                                                # 部署，最後印出 https://sgi-mcp.<你的子網域>.workers.dev
+printf 'MCP_KEY=%s\n' "$(openssl rand -hex 24)" > .dev.vars   # 產生一把鑰匙（.dev.vars 不會被 commit）
+npx cf workers secrets update MCP_KEY --worker sgi-mcp --type secret_text \
+  --text "$(sed -n 's/^MCP_KEY=//p' .dev.vars)"             # 把鑰匙設到 Worker
+sed -n 's/^MCP_KEY=//p' .dev.vars                            # 印出鑰匙，等一下接 Claude 要用
 ```
 
-部署會自動建 D1 資料庫和每分鐘的排程，最後印出 `https://sgi-mcp.<你的子網域>.workers.dev`。鑰匙一定要跟第一次部署一起送；沒有鑰匙，Cloudflare 會拒絕部署。
+部署會自動建 D1 資料庫和每分鐘的排程。新的排程要等幾分鐘到 15 分鐘才會開始跑。設鑰匙之前，所有請求都會被拒絕。
 
 接到 Claude：Settings → Connectors → Add custom connector
 
 - 網址：`https://sgi-mcp.<你的子網域>.workers.dev/mcp`
-- 登入方式選 No sign-in，在 Request headers 區塊選 `Authorization: Bearer`，貼上鑰匙（`Bearer` 前綴 Claude 會自己加）
+- 驗證方式選 API key，送出方式選 `Authorization: Bearer`，貼上鑰匙。
 
-Request headers 目前是 beta，不是每個帳號都看得到。看不到的話，claude.ai 和手機暫時接不上，可以改用 Claude Code 或 Claude Desktop（見下一節的 `claude mcp add`，網址換成 Worker 的網址）。
+在網頁加好之後，手機 App 也能用。Claude Code 和 Claude Desktop 可以用下一節的 `claude mcp add`，網址換成 Worker 的網址。
 
 ## 在自己電腦上跑
 

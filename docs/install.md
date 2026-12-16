@@ -1,0 +1,77 @@
+# 安裝說明：讓 Claude 只從創價學會官方網站查資料
+
+裝好之後，你在 Claude 問御書、法華經、池田先生的指導，它會去官方網站查，並附上原文連結，不會憑記憶亂編。
+
+不用會寫程式，跟著點就好，大約 15 分鐘。全部免費。
+
+## 先準備三個帳號
+
+| 帳號 | 做什麼 | 費用 |
+|---|---|---|
+| [GitHub](https://github.com/signup) | 放你自己的那一份程式 | 免費 |
+| [Cloudflare](https://dash.cloudflare.com/sign-up) | 執行程式的地方 | 免費 |
+| [Claude](https://claude.ai) | 你平常問問題的地方 | 免費方案可以加 1 個 connector |
+
+每個人都要架**自己的一份**。網站內容有版權，條款只允許個人使用，所以不能共用別人的網址和鑰匙。
+
+## 第 1 步：一鍵部署
+
+點這個按鈕：
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/sgi-mcp)
+
+1. 登入 Cloudflare，再連結你的 GitHub。
+2. 名稱保持 `sgi-mcp`，其他都不用改。
+3. 按 Deploy（部署），等它跑完，大約 1～2 分鐘。
+
+## 第 2 步：產生一把鑰匙
+
+鑰匙就是一組很長的密碼，只有你的 Claude 知道，別人拿到你的網址也用不了。
+
+用 iPhone／Mac 的「密碼」App，或任何密碼管理器，產生一組**至少 32 個字**的密碼，只用英文、數字、連字號。先複製起來，等一下要貼兩次。
+
+## 第 3 步：把鑰匙設到 Cloudflare
+
+1. 打開 [Cloudflare 後台](https://dash.cloudflare.com) → **Workers & Pages** → 點 **sgi-mcp**。
+2. 到 **Settings** → **Variables and Secrets** → **Add**。
+3. Type 選 **Secret**，Variable name 填 `MCP_KEY`，Value 貼上你的鑰匙。
+4. 按 **Deploy**（或 Save）。
+
+順便記下你的網址，在 sgi-mcp 頁面上會看到，長這樣：
+
+```
+https://sgi-mcp.你的名字.workers.dev
+```
+
+## 第 4 步：接到 Claude
+
+1. 打開 [claude.ai](https://claude.ai) → 左下角頭像 → **Settings** → **Connectors** → **Add custom connector**。
+2. 名稱：隨便取，例如「SGI 官方資料」。
+3. 網址：你的網址，**後面加上 `/mcp`**，例如 `https://sgi-mcp.你的名字.workers.dev/mcp`。
+4. 驗證方式選 **API key**，送出方式選 **Authorization: Bearer**，貼上你的鑰匙。
+5. 按 Add。
+
+在網頁加好之後，手機 App 也能用。
+
+## 第 5 步：開始用
+
+1. 開一個新對話，在對話框的工具選單裡打開剛才加的 connector。
+2. **把網路搜尋關掉**。開著的話，Claude 還是可能去查其他網站。
+3. 直接問，例如：「御書裡怎麼說『一念三千』？附原文連結。」
+
+剛裝好的前幾個小時，池田大作官方網站和創價學會全球網的資料還在背景慢慢抓，查詢結果會提醒「索引建立中」。大約 7 小時會抓完，之後每天自動更新。御書、法華經、辭典、台灣學會的文章馬上就能查。
+
+## 卡住了？
+
+| 狀況 | 怎麼辦 |
+|---|---|
+| Claude 說連不上，或出現 401 | 鑰匙不對。確認第 3 步和第 4 步貼的是同一把，網址後面有 `/mcp` |
+| 想換鑰匙 | 第 3 步改成新的；Claude 那邊的 connector 刪掉重加 |
+| 查不到池田先生的文章 | 剛裝好的 7 小時內是正常的，等索引建完 |
+| 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/sgi-mcp/issues) 開一個 issue，附上截圖 |
+
+## 注意
+
+- 這不是創價學會的官方工具。
+- 只給自己學習用。不要把網址和鑰匙給別人，也不要大量轉貼查到的全文。
+- 詳細的版權說明在 [COPYRIGHT.md](../COPYRIGHT.md)，程式怎麼運作在 [how-it-works.md](how-it-works.md)。

@@ -6,7 +6,7 @@ import { createFetchPage, createFetchText } from "./http.ts";
 import { createServer } from "./server.ts";
 import { INDEXED_SITES } from "./sources/indexed-sites.ts";
 
-type Env = { MCP_KEY: string; DB?: Db };
+type Env = { MCP_KEY?: string; DB?: Db };
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
