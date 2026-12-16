@@ -1,0 +1,4 @@
+[{"id":"1","display_date":"3月 3日","date1":"03/03","date2":"3月 3日","text":"今天的箴言第一句。\r\n今天的箴言第二句。","name":"摘自： 《某書》第一卷〈某章〉","reference":"['', '']","image":"http://192.0.2.1/wp-content/uploads/fake.jpg","url":"/cht/resources/daily-encouragement/march-3.html"},
+{"id":"2","display_date":"2月 29日","date1":"02/29","date2":"2月 29日","text":"閏日的箴言。","name":" 摘自：<a href=\"https://www.daisakuikeda.org/cht/fake.html\" target=\"_blank\">2000年度《某倡言》</a>","reference":"['', '']","image":"http://192.0.2.1/x.jpg","url":"/cht/resources/daily-encouragement/february-29.html"},
+{"id":"3","display_date":"1月 1日","date1":"01/01","date2":"1月 1日","text":"網址不在這個站。","name":"摘自： 某書","reference":"['', '']","image":"","url":"https://example.com/cht/resources/daily-encouragement/january-1.html"},
+{"id":"4","display_date":"1月 2日","date1":"01/02","date2":"1月 2日","text":"  ","name":"摘自： 某書","reference":"['', '']","image":"","url":"/cht/resources/daily-encouragement/january-2.html"}]

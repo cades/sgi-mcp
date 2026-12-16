@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, triggers } from "cf/config";
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
 export default defineConfig({
@@ -11,6 +11,8 @@ export default defineConfig({
     previewUrls: false,
     env: {
       MCP_KEY: bindings.secret(),
+      DB: bindings.d1(),
     },
+    triggers: [triggers.scheduled({ schedule: "* * * * *" })],
   },
 });

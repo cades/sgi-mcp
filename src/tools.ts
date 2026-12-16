@@ -1,3 +1,4 @@
+import { type Db, indexStatus, searchIndex } from "./db.ts";
 import { type FetchText, SourceError } from "./http.ts";
 import { formatRef, parseRef, type Ref } from "./refs.ts";
 import {
@@ -14,9 +15,13 @@ import {
   sutraPageUrl,
   sutraSearchUrl,
 } from "./sources/sgilibrary.ts";
+import { daisakuikeda } from "./sources/daisakuikeda.ts";
+import type { IndexedSite } from "./sources/indexed-site.ts";
+import { indexedSite } from "./sources/indexed-sites.ts";
+import { sokaglobal } from "./sources/sokaglobal.ts";
 import { parseTwsgiArticle, parseTwsgiSearch, twsgiBuddhaUrl, twsgiNewsUrl, twsgiSearchUrl } from "./sources/twsgi.ts";
 
-export const SEARCH_SOURCES = ["gosho", "lotus_sutra", "twsgi"] as const;
+export const SEARCH_SOURCES = ["gosho", "lotus_sutra", "twsgi", "sokaglobal", "daisakuikeda"] as const;
 export type SearchSource = (typeof SEARCH_SOURCES)[number];
 
 const SNIPPET_CHARS = 160;
@@ -27,6 +32,8 @@ const GOSHO = { source: "御書", category: "原典" } as const;
 const SUTRA = { source: "法華經並開結", category: "原典" } as const;
 const DICTIONARY = { source: "佛教哲學大辭典", category: "辭典" } as const;
 const TWSGI = { source: "台灣創價學會", category: "台灣學會消息" } as const;
+const OFFICIAL_GUIDANCE = "官方指導";
+const INDEX_PAGE_SIZE = 10;
 
 const GOSHO_FIELDS: [GoshoField, string][] = [
   ["name", "篇名"],
@@ -140,12 +147,48 @@ async function searchTwsgi(fetchText: FetchText, query: string, page: number) {
 }
 
 type SearchOutcome = { summary: { source: string } & Record<string, unknown>; results: object[] };
-type Searcher = (fetchText: FetchText, query: string, page: number) => Promise<SearchOutcome>;
+type Searcher = (fetchText: FetchText, query: string, page: number, db: Db | null) => Promise<SearchOutcome>;
+
+function indexStatusNote({ checked, pending }: { checked: boolean; pending: number }) {
+  if (!checked) return "索引還沒建立：部署後排程會自動開始抓，查不到不代表網站上沒有";
+  if (pending > 0) return `索引建立中，還有 ${pending} 頁沒抓，查不到不代表網站上沒有`;
+  return null;
+}
+
+const searchIndexedSite =
+  (site: IndexedSite): Searcher =>
+  async (_fetchText, query, page, db) => {
+    if (!db) throw new SourceError("這個來源要用自己的索引資料庫（D1），目前沒有設定");
+    const [found, status] = await Promise.all([
+      searchIndex(db, site.id, query, page, INDEX_PAGE_SIZE),
+      indexStatus(db, site.id, Date.now()),
+    ]).catch((error: unknown) => {
+      if (String(error).includes("no such table")) return [{ hits: [], hasMore: false }, { checked: false, pending: 0 }] as const;
+      throw error;
+    });
+    const note = indexStatusNote(status);
+    return {
+      summary: { source: site.label, has_more: found.hasMore, ...(note ? { index: note } : {}) },
+      results: found.hits.map((hit) => ({
+        source: site.label,
+        category: OFFICIAL_GUIDANCE,
+        title: hit.title,
+        section: hit.section,
+        date: hit.date,
+        published_in: hit.source,
+        snippet: hit.excerpt.replace(/\s*\n\s*/g, " "),
+        refs: [hit.key],
+        url: hit.url,
+      })),
+    };
+  };
 
 const SEARCHERS: Record<SearchSource, Searcher> = {
   gosho: searchGosho,
   lotus_sutra: searchSutra,
   twsgi: searchTwsgi,
+  sokaglobal: searchIndexedSite(sokaglobal),
+  daisakuikeda: searchIndexedSite(daisakuikeda),
 };
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -153,11 +196,12 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 export async function search(
   fetchText: FetchText,
   { query, sources = [...SEARCH_SOURCES], page = 1 }: { query: string; sources?: readonly SearchSource[]; page?: number },
+  db: Db | null = null,
 ) {
   const outcomes = await Promise.all(
     [...new Set(sources)].map(async (source) => {
       try {
-        return await SEARCHERS[source](fetchText, query, page);
+        return await SEARCHERS[source](fetchText, query, page, db);
       } catch (error) {
         return { summary: { source, error: errorMessage(error) }, results: [] };
       }
@@ -234,6 +278,37 @@ async function readTwsgi(fetchText: FetchText, ref: Extract<Ref, { kind: "twsgi-
   };
 }
 
+async function readIndexed(fetchText: FetchText, ref: Extract<Ref, { kind: "indexed" }>, part: number) {
+  const site = indexedSite(ref.site);
+  const url = site?.fetchUrlFor(ref.path);
+  if (!site || !url) throw new SourceError(`看不懂「${formatRef(ref)}」`);
+  const article = site.articleFor(ref.path, await fetchText(url));
+  if (!article) throw new SourceError(`這一頁沒有可讀的內文：${formatRef(ref)}`);
+  const parts = splitParts(article.body);
+  if (part > parts.length) throw new SourceError(`這篇只有 ${parts.length} 段`);
+  const asRef = (link: string | null) => {
+    const path = link ? site.refPathFor(new URL(link)) : null;
+    return path ? formatRef({ kind: "indexed", site: site.id, path }) : link;
+  };
+  const isLastPart = part === parts.length;
+  return {
+    source: site.label,
+    category: OFFICIAL_GUIDANCE,
+    ref: formatRef(ref),
+    url: article.url ?? url,
+    title: article.title,
+    section: article.section,
+    date: article.date,
+    published_in: article.source,
+    part,
+    parts: parts.length,
+    body: parts[part - 1],
+    ...(isLastPart && article.footnotes.length ? { footnotes: article.footnotes } : {}),
+    prev: asRef(article.prev),
+    next: asRef(article.next),
+  };
+}
+
 export async function read(fetchText: FetchText, { ref: input, part = 1 }: { ref: string; part?: number }) {
   const ref = parseRef(input);
   switch (ref.kind) {
@@ -244,6 +319,8 @@ export async function read(fetchText: FetchText, { ref: input, part = 1 }: { ref
     case "twsgi-news":
     case "twsgi-buddha":
       return readTwsgi(fetchText, ref, part);
+    case "indexed":
+      return readIndexed(fetchText, ref, part);
   }
 }
 

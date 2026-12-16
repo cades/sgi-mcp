@@ -1,6 +1,10 @@
-export const ALLOWED_HOSTS = ["cht.sgilibrary.org", "www.twsgi.org.tw"];
+export const ALLOWED_HOSTS = ["cht.sgilibrary.org", "www.twsgi.org.tw", "www.sokaglobal.org", "www.daisakuikeda.org"];
 
 export type FetchText = (url: string) => Promise<string>;
+
+/** `text` is null when the page is unchanged (304) or the request failed. */
+export type PageResponse = { status: number; etag: string | null; text: string | null };
+export type FetchPage = (url: string, etag: string | null) => Promise<PageResponse>;
 
 const USER_AGENT = "sgi-mcp/0.1 (self-hosted MCP server; personal study use)";
 const TIMEOUT_MS = 15_000;
@@ -28,5 +32,23 @@ export function createFetchText(fetchImpl: typeof fetch = fetch): FetchText {
     const text = await response.text();
     if (text.length > MAX_CHARS) throw new SourceError("頁面太大，不處理");
     return text;
+  };
+}
+
+export function createFetchPage(fetchImpl: typeof fetch = fetch): FetchPage {
+  return async (url, etag) => {
+    assertAllowedUrl(url);
+    const response = await fetchImpl(url, {
+      headers: { "user-agent": USER_AGENT, ...(etag ? { "if-none-match": etag } : {}) },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (response.url) assertAllowedUrl(response.url);
+    if (!response.ok) {
+      await response.body?.cancel();
+      return { status: response.status, etag: null, text: null };
+    }
+    const text = await response.text();
+    if (text.length > MAX_CHARS) throw new SourceError("頁面太大，不處理");
+    return { status: response.status, etag: response.headers.get("etag"), text };
   };
 }

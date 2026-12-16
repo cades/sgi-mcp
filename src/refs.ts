@@ -1,16 +1,20 @@
 import { assertAllowedUrl, SourceError } from "./http.ts";
+import type { IndexedSite } from "./sources/indexed-site.ts";
+import { INDEXED_SITES, indexedSite } from "./sources/indexed-sites.ts";
 
 export type Ref =
   | { kind: "gosho"; volume: string; page: number }
   | { kind: "sutra"; page: number }
   | { kind: "twsgi-news"; id: string }
-  | { kind: "twsgi-buddha"; id: string };
+  | { kind: "twsgi-buddha"; id: string }
+  | { kind: "indexed"; site: IndexedSite["id"]; path: string };
 
 const VOLUME = /^([1-9]|別冊)$/;
 const MAX_GOSHO_PAGE = 3000;
 export const SUTRA_PAGES = { first: 1, last: 784 };
 
-export const REF_FORMATS = "gosho/{冊}/{頁}（冊是 1–6 或 別冊）、sutra/{頁}、twsgi/news/{編號}、twsgi/buddha/{編號}";
+export const REF_FORMATS =
+  "gosho/{冊}/{頁}（冊是 1–6 或 別冊）、sutra/{頁}、twsgi/news/{編號}、twsgi/buddha/{編號}、sokaglobal/{路徑}、daisakuikeda/{路徑}（路徑是網址 /cht/ 後面那段）";
 
 export function formatRef(ref: Ref): string {
   switch (ref.kind) {
@@ -22,6 +26,8 @@ export function formatRef(ref: Ref): string {
       return `twsgi/news/${ref.id}`;
     case "twsgi-buddha":
       return `twsgi/buddha/${ref.id}`;
+    case "indexed":
+      return `${ref.site}/${ref.path}`;
   }
 }
 
@@ -30,8 +36,14 @@ const positiveInt = (text: string | undefined, max: number) => {
   return Number.isInteger(value) && value >= 1 && value <= max ? value : null;
 };
 
+function indexedRef(site: IndexedSite, path: string | null): Ref | null {
+  return path && site.fetchUrlFor(path) ? { kind: "indexed", site: site.id, path } : null;
+}
+
 function parseRefPath(path: string): Ref | null {
   const parts = path.split("/");
+  const site = indexedSite(parts[0]);
+  if (site) return indexedRef(site, parts.slice(1).join("/"));
   if (parts[0] === "gosho" && parts.length === 3 && VOLUME.test(parts[1])) {
     const page = positiveInt(parts[2], MAX_GOSHO_PAGE);
     return page ? { kind: "gosho", volume: parts[1], page } : null;
@@ -48,6 +60,10 @@ function parseRefPath(path: string): Ref | null {
 }
 
 function parseSourceUrl(url: URL): Ref | null {
+  for (const site of INDEXED_SITES) {
+    const path = site.refPathFor(url);
+    if (path !== null) return indexedRef(site, path);
+  }
   const letter = url.pathname.match(/^\/letter_detail\/(\d+)$/);
   if (letter) return parseRefPath(`gosho/${url.searchParams.get("volumes") ?? ""}/${letter[1]}`);
   const sutra = url.pathname.match(/^\/sutra_detail\/(\d+)$/);
