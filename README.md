@@ -16,12 +16,7 @@
 
 sgilibrary 和 twsgi 每次都是即時去網站查，不存任何內容。
 
-sokaglobal 和 daisakuikeda 沒有能用的站內搜尋，所以你自己的 Worker 會照 sitemap 把頁面抓下來，存在**你自己帳號的 D1 資料庫**，只拿來比對關鍵字：
-
-- `search` 只回標題、出處、一小段摘要和原網址。
-- `read` 每次都回官網現抓，引用的永遠是官網當下的原文。
-- 沒有匯出功能，也不提供事先建好的索引。
-- 第一次部署後，排程每分鐘抓幾頁、每頁間隔 1 秒，兩站約 2,100 頁，免費方案大約 7 小時抓完。之後每天看一次 sitemap，只重抓有改過的頁。抓完之前，查詢結果會提醒「索引建立中」。
+sokaglobal 和 daisakuikeda 沒有能用的站內搜尋，所以你自己的 Worker 會照 sitemap 把頁面抓下來，存在**你自己帳號的 D1 資料庫**，只拿來比對關鍵字。`search` 只回摘要和原網址，`read` 每次都回官網現抓。第一次部署後約 7 小時建完索引，建完之前查詢結果會提醒「索引建立中」。細節在[運作原理](docs/how-it-works.md)。
 
 ## 工具
 
@@ -33,27 +28,29 @@ sokaglobal 和 daisakuikeda 沒有能用的站內搜尋，所以你自己的 Wor
 
 使用規則寫在 MCP server 的 `instructions` 裡，接上就會自動帶給 AI：只根據查到的內容回答、每段附原文連結、查不到就說查不到、不要拿記憶補。
 
-## 版權與使用範圍
+## 授權與版權
 
-- 程式碼是 MIT 授權。
-- 網站內容的版權屬於創價學會。這個工具只供**個人學習**使用。
-- 所以這個專案**不提供共用網址**，每個人用自己的 Cloudflare 帳號或自己的電腦架。架好的網址一定要設鑰匙，沒有鑰匙的請求一律拒絕，避免變成公開的轉發站。
-- 不做「全部下載」的功能：每次查詢每個來源最多回約 10 筆（御書是篇名、文言、白話各 10 筆合併）。
-- sokaglobal 和 daisakuikeda 的使用條款允許「個人、非商業」下載和複製，禁止再分配、彙編。所以索引只存在你自己的帳號、鎖鑰匙、只拿來比對，不對外提供全文。
+- **程式碼**：[MIT 授權](LICENSE)。
+- **網站內容**：版權屬於創價學會和各網站的權利人，不在 MIT 範圍內。這個 repo 不含任何網站內容。
+- **只供個人學習**：每個人用自己的帳號架、一定要設鑰匙、不對外提供全文、不做全部下載。
+
+這不是官方專案。詳細的使用範圍、各網站條款，以及這個專案怎麼配合條款，寫在 [COPYRIGHT.md](COPYRIGHT.md)。
 
 ## 自己架在 Cloudflare
 
 需要：Node.js 24 以上、免費的 Cloudflare 帳號。
 
 ```sh
-git clone <這個 repo 的網址> sgi-mcp
+git clone https://github.com/cades/sgi-mcp.git
 cd sgi-mcp
 npm install
-npx cf auth login                     # 登入 Cloudflare
-npx cf deploy                         # 部署（會自動建 D1 資料庫和每分鐘的排程），最後會印出 https://sgi-mcp.<你的子網域>.workers.dev
-openssl rand -hex 24                  # 產生一把鑰匙，先複製起來
-npx cf workers secrets update MCP_KEY # 把剛才的鑰匙貼進去
+npx cf auth login                                         # 登入 Cloudflare
+printf 'MCP_KEY=%s\n' "$(openssl rand -hex 24)" > .dev.vars # 產生一把鑰匙（.dev.vars 不會被 commit）
+npx cf deploy --secrets-file .dev.vars                    # 部署，鑰匙一起送上去
+sed -n 's/^MCP_KEY=//p' .dev.vars                         # 印出鑰匙，等一下接 Claude 要用
 ```
+
+部署會自動建 D1 資料庫和每分鐘的排程，最後印出 `https://sgi-mcp.<你的子網域>.workers.dev`。鑰匙一定要跟第一次部署一起送；沒有鑰匙，Cloudflare 會拒絕部署。
 
 接到 Claude：Settings → Connectors → Add custom connector
 
@@ -91,10 +88,4 @@ npm run build   # 型別檢查＋打包
 
 測試用的 HTML 放在 `test/fixtures/`，是照網站結構手寫、內文換成假字的版本。真實網頁有版權，不要放進 repo。如果本機有 `research/fixtures/`（已在 `.gitignore`），`test/real-pages.test.ts` 會順便用真實網頁再測一次，沒有就跳過。
 
-各網站的坑（都在 server 裡處理掉了）：
-
-- sokaglobal、daisakuikeda：都是 S3 + CloudFront 的靜態檔，有 ETag，帶 `If-None-Match` 會回 304。sitemap 的 `lastmod` 不是發表日，只拿來判斷要不要重抓。每日箴言直接讀網站自己的 JSON，不一頁一頁抓。daisakuikeda 的 `main/…` 和 `sub/resources/works/essays/…` 有一模一樣的文章，查詢時用內文 hash 合併成一筆；主題箴言頁不在 sitemap 裡，要從主題列表頁找。
-- 免費 Worker 每次執行只有約 10 毫秒 CPU、50 個對外請求，所以每次排程最多抓 5 頁，解析前先把 HTML 切到只剩內文區塊。
-
-- sgilibrary：`p` 超過最後一頁會偷偷回第 1 頁，所以用頁面上的「目前頁」判斷，不靠「翻到空的才停」。御書搜尋結果是一頁一筆，同一篇會出現好幾次。內文頁的上一頁／下一頁寫在按鈕的 `onclick` 裡。
-- twsgi：關鍵字欄位叫 `searchDate`。`page` 超過最後一頁會顯示最後一頁。找不到的文章會回一個標題空白的頁面，不是 404。
+程式架構、排程怎麼抓、搜尋怎麼比對、各網站的坑，寫在[運作原理](docs/how-it-works.md)。
