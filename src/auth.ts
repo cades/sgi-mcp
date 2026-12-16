@@ -6,3 +6,6 @@ export function matchesKey(candidate: string, key: string | undefined): boolean 
   if (!key) return false;
   return timingSafeEqual(sha256(candidate), sha256(key));
 }
+
+/** Stored with each OAuth grant, so changing MCP_KEY ends every grant made with the old key. */
+export const keyFingerprint = (key: string) => sha256(`sgi-mcp oauth grant:${key}`).toString("hex");

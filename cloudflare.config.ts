@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => ({
     name: "sgi-mcp",
     entrypoint,
     compatibilityDate: "2026-12-08",
-    compatibilityFlags: ["nodejs_compat", "global_fetch_strictly_public"],
+    compatibilityFlags: ["nodejs_compat"],
     workersDev: true,
     previewUrls: false,
     env: {

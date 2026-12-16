@@ -12,10 +12,10 @@ const CHATGPT_CALLBACK = "https://chatgpt.com/connector_platform_oauth_redirect"
 const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} };
 
 function setup(env: { MCP_KEY?: string } = { MCP_KEY: KEY }) {
-  const fullEnv = { ...env, OAUTH_KV: memoryKv() };
+  const fullEnv: { MCP_KEY?: string; OAUTH_KV: unknown } = { ...env, OAUTH_KV: memoryKv() };
   const call = (path: string, init?: RequestInit) =>
     (worker.fetch as (r: Request, e: unknown, c: unknown) => Promise<Response>)(new Request(new URL(path, ORIGIN), init), fullEnv, ctx);
-  return { call };
+  return { call, env: fullEnv };
 }
 
 const initialize = (authorization?: string): RequestInit => ({
@@ -120,7 +120,19 @@ test("ChatGPT 的流程：註冊、輸入鑰匙同意、換 token、用 token �
   assert.equal(location.searchParams.get("state"), "state-123");
   assert.equal(location.searchParams.get("iss"), ORIGIN);
 
-  const tokenResponse = await call("/oauth/token", {
+  const tokens = await exchangeCode(call, clientId, consent, location);
+  assert.ok(tokens.refresh_token, "要有 refresh token，ChatGPT 才不用每小時重新授權");
+
+  assert.equal((await call("/mcp", initialize(`Bearer ${tokens.access_token}`))).status, 200);
+});
+
+async function exchangeCode(
+  call: ReturnType<typeof setup>["call"],
+  clientId: string,
+  consent: Awaited<ReturnType<typeof openConsent>>,
+  location: URL,
+) {
+  const response = await call("/oauth/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -132,11 +144,48 @@ test("ChatGPT 的流程：註冊、輸入鑰匙同意、換 token、用 token �
       resource: MCP_URL,
     }),
   });
-  assert.equal(tokenResponse.status, 200, await tokenResponse.clone().text());
-  const tokens = (await tokenResponse.json()) as { access_token: string; refresh_token?: string };
-  assert.ok(tokens.refresh_token, "要有 refresh token，ChatGPT 才不用每小時重新授權");
+  assert.equal(response.status, 200, await response.clone().text());
+  return { clientId, ...((await response.json()) as { access_token: string; refresh_token: string }) };
+}
 
-  assert.equal((await call("/mcp", initialize(`Bearer ${tokens.access_token}`))).status, 200);
+async function authorize(call: ReturnType<typeof setup>["call"]) {
+  const clientId = await register(call);
+  const consent = await openConsent(call, clientId);
+  const approved = await submit(call, consent, { decision: "approve", key: KEY });
+  return exchangeCode(call, clientId, consent, new URL(approved.headers.get("location") ?? ""));
+}
+
+const refresh = (call: ReturnType<typeof setup>["call"], tokens: { clientId: string; refresh_token: string }) =>
+  call("/oauth/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: tokens.refresh_token, client_id: tokens.clientId }),
+  });
+
+test("換了鑰匙，舊鑰匙換來的 OAuth 授權就作廢，要用新鑰匙重新授權", async () => {
+  const { call, env } = setup();
+  const tokens = await authorize(call);
+  env.MCP_KEY = "a-brand-new-key-after-the-old-one-leaked";
+
+  assert.equal((await call("/mcp", initialize(`Bearer ${tokens.access_token}`))).status, 401);
+  assert.equal((await refresh(call, tokens)).status, 400, "授權已作廢，refresh token 也不能再換新的");
+  assert.equal((await call("/mcp", initialize(`Bearer ${env.MCP_KEY}`))).status, 200);
+});
+
+test("拿掉鑰匙之後，之前的 OAuth 授權也不能用", async () => {
+  const { call, env } = setup();
+  const tokens = await authorize(call);
+  delete env.MCP_KEY;
+  assert.equal((await call("/mcp", initialize(`Bearer ${tokens.access_token}`))).status, 401);
+});
+
+test("鑰匙沒換，refresh 換來的新 token 照樣能用", async () => {
+  const { call } = setup();
+  const tokens = await authorize(call);
+  const refreshed = await refresh(call, tokens);
+  assert.equal(refreshed.status, 200);
+  const { access_token } = (await refreshed.json()) as { access_token: string };
+  assert.equal((await call("/mcp", initialize(`Bearer ${access_token}`))).status, 200);
 });
 
 test("按拒絕不用輸入鑰匙，ChatGPT 收到 access_denied", async () => {

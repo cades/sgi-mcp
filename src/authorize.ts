@@ -4,7 +4,7 @@ import {
   type ConsentDescription,
   type OAuthHelpers,
 } from "@cloudflare/workers-oauth-provider";
-import { matchesKey } from "./auth.ts";
+import { keyFingerprint, matchesKey } from "./auth.ts";
 
 export const SCOPES = ["mcp:read", "offline_access"];
 
@@ -63,8 +63,7 @@ async function ask(request: Request, oauth: OAuthHelpers) {
   return page(`允許「${details.clientName}」查詢創價學會官方資料？`, consentForm(details, consent.handle), 200, consent.headers);
 }
 
-async function decide(request: Request, env: AuthorizeEnv) {
-  const oauth = env.OAUTH_PROVIDER;
+async function decide(request: Request, oauth: OAuthHelpers, key: string) {
   const form = await request.formData();
   const handle = String(form.get("handle") ?? "");
 
@@ -73,7 +72,7 @@ async function decide(request: Request, env: AuthorizeEnv) {
     return new Response(null, { status: 302, headers: denied.headers });
   }
 
-  if (!matchesKey(String(form.get("key") ?? ""), env.MCP_KEY)) {
+  if (!matchesKey(String(form.get("key") ?? ""), key)) {
     const retry = new URL(request.url);
     return page("鑰匙不對", `<p>跟 Cloudflare 上設的 <code>MCP_KEY</code> 不一樣。<a href="${escape(retry.pathname + retry.search)}">再試一次</a></p>`, 401);
   }
@@ -84,18 +83,19 @@ async function decide(request: Request, env: AuthorizeEnv) {
     userId: OWNER,
     metadata: {},
     scope: approved.request.scope,
-    props: {},
+    props: { keyFingerprint: keyFingerprint(key) },
   });
   approved.headers.set("location", redirectTo);
   return new Response(null, { status: 302, headers: approved.headers });
 }
 
 export async function handleAuthorize(request: Request, env: AuthorizeEnv): Promise<Response> {
-  if (!env.MCP_KEY) {
+  const key = env.MCP_KEY;
+  if (!key) {
     return page("還沒設鑰匙", "<p>這個 Worker 還沒設 <code>MCP_KEY</code>，所以不能授權。請先照安裝說明第 3 步設好鑰匙。</p>", 503);
   }
   try {
-    return request.method === "POST" ? await decide(request, env) : await ask(request, env.OAUTH_PROVIDER);
+    return request.method === "POST" ? await decide(request, env.OAUTH_PROVIDER, key) : await ask(request, env.OAUTH_PROVIDER);
   } catch (error) {
     if (error instanceof AuthorizationError && error.redirectTo) return Response.redirect(error.redirectTo, 302);
     if (error instanceof AuthorizationError) return page("無法授權", `<p>${escape(error.description)}</p>`, 400);
