@@ -14,13 +14,16 @@
 |---|---|---|
 | [cht.sgilibrary.org](https://cht.sgilibrary.org) | 御書（文言文＋白話文）、法華經並開結（原文＋語體文） | 原典 |
 | [cht.sgilibrary.org](https://cht.sgilibrary.org) | 佛教哲學大辭典 | 辭典 |
-| [www.sokaglobal.org/cht](https://www.sokaglobal.org/cht/) | 《創造幸福與和平的智慧》、教學教材、佛法概念、每日箴言、體驗、新聞 | 官方指導 |
+| [www.sokaglobal.org/cht](https://www.sokaglobal.org/cht/) | 《創造幸福與和平的智慧》、《世界廣布新時代教學基礎》、《新人間革命》第 30 卷、教學教材、佛法概念、每日箴言、體驗、新聞 | 官方指導 |
 | [www.daisakuikeda.org/cht](https://www.daisakuikeda.org/cht/) | 池田先生的散文、演講、和平倡言、箴言、生平 | 官方指導 |
 | [www.twsgi.org.tw](https://www.twsgi.org.tw) | 每週箴言、新聞、體驗、佛法教學 | 台灣學會消息 |
 
 sgilibrary 和 twsgi 每次都是即時去網站查，不存任何內容。
 
 sokaglobal 和 daisakuikeda 沒有能用的站內搜尋，所以你自己的 Worker 會照 sitemap 把頁面抓下來，存在**你自己帳號的 D1 資料庫**，只拿來比對關鍵字。`search` 只回摘要和原網址，`read` 每次都回官網現抓。第一次部署後約 7 小時建完索引，建完之前查詢結果會提醒「索引建立中」。細節在[運作原理](docs/how-it-works.md)。
+
+- **不用等索引**：把這兩站任何一篇文章的網址貼給 Claude，請它讀，`read` 會當場去官網抓，索引建好之前也能用。
+- **《新人間革命》只有第 30 卷**：sokaglobal 的中文版只放了第 30 卷（約 50 頁），不是全套，所以也只查得到第 30 卷。
 
 ## 工具
 
@@ -94,6 +97,7 @@ claude mcp add --transport http sgi http://localhost:8799/mcp \
 
 - 在那個對話裡**關掉 Claude 的網路搜尋**。程式沒辦法替你關；開著的話，AI 可能還是會去查其他網站。
 - 可以直接問：「御書裡怎麼說『一念三千』？附原文連結。」
+- 也可以直接貼官網文章的網址：「讀這篇 https://www.sokaglobal.org/cht/… 整理重點」。
 
 ## 開發
 
