@@ -3,12 +3,13 @@
 ## 整體流程
 
 ```
-Claude ──(鑰匙)──▶ 你的 Worker /mcp ──▶ 官方網站（只限白名單）
-                        │
-                        └── 你自己的 D1（只有 sokaglobal、daisakuikeda 的索引）
+Claude／ChatGPT ──(鑰匙或 OAuth 通行證)──▶ 你的 Worker /mcp ──▶ 官方網站（只限白名單）
+                                                │
+                                                ├── 你自己的 D1（只有 sokaglobal、daisakuikeda 的索引）
+                                                └── 你自己的 KV（OAuth 的 App 和通行證）
 ```
 
-1. Claude 呼叫你的 Worker 網址 `/mcp`，header 要帶 `Authorization: Bearer <你的鑰匙>`。鑰匙不對或沒帶，一律回 401。
+1. AI 呼叫你的 Worker 網址 `/mcp`，header 帶 `Authorization: Bearer <你的鑰匙>`，或帶 OAuth 通行證。都不對或沒帶，一律回 401，並告訴 AI 去哪裡走 OAuth。
 2. Worker 是一個 MCP server，提供 `search`、`read`、`define` 三個工具，並附上使用規則（只根據查到的內容回答、附原文連結、查不到就說查不到）。
 3. 工具只會連到這四個網站，而且只用 https：`cht.sgilibrary.org`、`www.twsgi.org.tw`、`www.sokaglobal.org`、`www.daisakuikeda.org`。其他網址直接拒絕。
 4. 抓回來的 HTML 在 Worker 裡解析成標題、出處、日期、內文，再交給 Claude。
@@ -79,7 +80,8 @@ Claude ──(鑰匙)──▶ 你的 Worker /mcp ──▶ 官方網站（只�
 
 | 檔案 | 做什麼 |
 |---|---|
-| `src/index.ts` | Worker 入口：檢查鑰匙、接 MCP 請求、跑排程 |
+| `src/index.ts` | Worker 入口：OAuth 設定、檢查鑰匙或通行證、接 MCP 請求、跑排程 |
+| `src/authorize.ts` | OAuth 授權頁：輸入鑰匙才發通行證 |
 | `src/server.ts` | MCP server 的使用規則和工具說明 |
 | `src/tools.ts` | `search`、`read`、`define` |
 | `src/http.ts` | 對外請求：網站白名單、逾時、ETag |

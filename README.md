@@ -69,7 +69,7 @@ npx cf workers secrets update MCP_KEY --worker sgi-mcp --type secret_text \
 sed -n 's/^MCP_KEY=//p' .dev.vars                            # 印出鑰匙，等一下接 Claude 要用
 ```
 
-部署會自動建 D1 資料庫和每分鐘的排程。新的排程要等幾分鐘到 15 分鐘才會開始跑。設鑰匙之前，所有請求都會被拒絕。
+部署會自動建 D1 資料庫、OAuth 用的 KV 和每分鐘的排程。新的排程要等幾分鐘到 15 分鐘才會開始跑。設鑰匙之前，所有請求都會被拒絕。
 
 接到 Claude：Settings → Connectors → Add custom connector
 
@@ -102,7 +102,14 @@ codex mcp add sgi --url https://sgi-mcp.<你的子網域>.workers.dev/mcp --bear
 echo 'export SGI_MCP_KEY=<你的鑰匙>' >> ~/.zshrc   # 開新的終端機視窗才會生效
 ```
 
-**ChatGPT 網頁版**目前接不上。ChatGPT 的自訂 MCP server 只能用 OAuth 或不驗證，不能帶固定的鑰匙；這個 server 沒有鑰匙就一律拒絕。另外，OpenAI 說明頁目前只列 Business、Enterprise、Edu 方案可以加自訂 MCP server（[來源](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt)，2026-12 查）。
+**ChatGPT 網頁版**用 OAuth 接：新增自訂 MCP server，網址填 `https://sgi-mcp.<你的子網域>.workers.dev/mcp`，驗證方式選 OAuth。跳出授權頁時貼上鑰匙、按「允許」。步驟見[安裝說明](docs/install.md#用-chatgpt-的人)。OpenAI 說明頁目前只列 Business、Enterprise、Edu 方案可以加自訂 MCP server（[來源](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt)，2026-12 查），先看自己的 ChatGPT 有沒有這個選項。
+
+### 兩種驗證方式
+
+- **直接帶鑰匙**：`Authorization: Bearer <你的鑰匙>`。Claude Code、Codex CLI、claude.ai 的 API key 選項用這種。
+- **OAuth**：AI 打開你的 Worker 的 `/authorize` 頁，你在那裡輸入鑰匙，Worker 另外發一張有期限的通行證給 AI，鑰匙本身不會交給 AI。ChatGPT 只能用這種；claude.ai 的 connector 也支援。通行證存在你自己帳號的 KV，連線每個月至少用一次就不用重新授權。
+
+兩種都要先在 Worker 設好鑰匙。沒設鑰匙時，授權頁和 `/mcp` 都會拒絕。換了鑰匙之後，用舊鑰匙授權的 OAuth 連線全部失效，要重新授權。
 
 ## 用的時候
 

@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => ({
     env: {
       ...(mode === "development" ? { MCP_KEY: bindings.secret() } : {}),
       DB: bindings.d1(),
+      OAUTH_KV: bindings.kv(),
     },
     triggers: [triggers.scheduled({ schedule: "* * * * *" })],
   },

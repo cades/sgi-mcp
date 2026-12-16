@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "cf dev",
     "typecheck": "tsc --noEmit",
-    "test": "node --test",
+    "test": "node --import ./test/cloudflare-workers-stub.ts --test",
     "build": "tsc --noEmit && cf build",
     "deploy": "npm test && tsc --noEmit && cf deploy"
   },
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.4.2",
     "@modelcontextprotocol/server": "2.5.0",
     "node-html-parser": "9.0.22",
     "zod": "4.6.7"
