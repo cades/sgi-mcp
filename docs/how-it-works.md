@@ -92,4 +92,4 @@ Claude／ChatGPT ──(鑰匙或 OAuth 通行證)──▶ 你的 Worker /mcp �
 | `src/cli.ts`、`src/cli-main.ts` | skill 版的小程式：`search`、`read`、`define`、`index`、`status` |
 | `src/sqlite-db.ts` | 讓 Node 內建的 SQLite 用起來像 D1，skill 版的本機索引和測試都用它 |
 | `guide/` | 使用規則和做事步驟，MCP 版和 skill 版共用 |
-| `skill/sgi/` | skill 版：`SKILL.md` 加上打包好的 `sgi.mjs`（`npm run build:skill` 產生） |
+| `skill/sgi/` | skill 版：`SKILL.md` 加上打包好的 `sgi.mjs`（`npm run build:skill` 產生）；`setup/SKILL.md` 是建本機索引的 `/sgi:setup` |

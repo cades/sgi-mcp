@@ -61,6 +61,8 @@ sokaglobal 和 daisakuikeda 沒有能用的站內搜尋，所以你自己的 Wor
 /plugin install sgi --marketplace cades/sgi-mcp
 ```
 
+想搜尋創價學會全球網和池田大作官方網站，裝好後打 `/sgi:setup` 建本機索引（第一次約 35 分鐘）。
+
 Codex 和其他工具的裝法、本機索引、跟 MCP 版的差別（例如「只查官方網站」要靠 AI 自己遵守），看 [skill 版說明](docs/skill.md)。claude.ai 網頁、桌面 App 和手機只能用 MCP 版。
 
 ## 自己架在 Cloudflare

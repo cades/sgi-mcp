@@ -35,7 +35,7 @@ node "${CLAUDE_SKILL_DIR}/sgi.mjs" define 一念三千
 
 這兩個網站沒有站內搜尋，要先建本機索引，search 才查得到。沒建的話，search 結果的 sources 會寫「沒有建這個網站的索引」。這時：
 
-1. 告訴使用者可以建索引：`node "${CLAUDE_SKILL_DIR}/sgi.mjs" index`。第一次約 35 分鐘，之後再跑只抓有更新的頁；中斷了再跑一次就會接著抓。使用者要你幫忙跑的話，用背景執行，不要讓對話卡著等，用 `status` 看進度。
+1. 告訴使用者可以打 `/sgi:setup` 建索引，第一次約 35 分鐘。使用者直接請你建的話，照旁邊 `setup/SKILL.md` 的步驟做。
 2. 沒有索引時，可以用網路搜尋找網址，但只能查這兩個網域（`site:www.sokaglobal.org`、`site:www.daisakuikeda.org`），找到網址後用 `read <網址>` 讀原文。網路搜尋的摘要不能拿來回答，一定要 read 讀過才能引用。
 3. 使用者自己貼這兩個網站的網址，就直接 `read`。
 

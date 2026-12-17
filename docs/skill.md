@@ -2,7 +2,7 @@
 
 給用 Claude Code 或 Codex 的人。裝一個 skill 資料夾就能用，不用 Cloudflare、不用鑰匙。
 
-skill 資料夾在 [`skill/sgi`](../skill/sgi)：`SKILL.md` 是給 AI 的說明書，`sgi.mjs` 是查資料的小程式，`rules.md`、`workflows.md` 是使用規則和做事步驟（跟 MCP 版用同一份）。
+skill 資料夾在 [`skill/sgi`](../skill/sgi)：`SKILL.md` 是給 AI 的說明書，`sgi.mjs` 是查資料的小程式，`rules.md`、`workflows.md` 是使用規則和做事步驟（跟 MCP 版用同一份），`setup/SKILL.md` 是建本機索引的 `/sgi:setup` 指令。
 
 ## 跟 MCP 版比
 
@@ -25,7 +25,7 @@ claude.ai 網頁、桌面 App 和手機只能用 MCP 版：那裡的抓網頁功
 
 （舊版 Claude Code 分兩步：`/plugin marketplace add cades/sgi-mcp`，再 `/plugin install sgi@sgi-mcp`。）
 
-裝好後直接問就會用到，例如「御書裡怎麼說『一念三千』？」；也可以打 `/sgi:sgi 開目抄的重點`。
+裝好後直接問就會用到，例如「御書裡怎麼說『一念三千』？」；也可以打 `/sgi:sgi 開目抄的重點`。想搜尋創價學會全球網和池田大作官方網站的話，打 `/sgi:setup` 建本機索引（見下面）。
 
 - 更新：`claude plugin update sgi@sgi-mcp`。
 - 不想用外掛：把 `skill/sgi` 整個資料夾複製到 `~/.claude/skills/sgi`。
@@ -64,8 +64,9 @@ node sgi.mjs --help
 
 創價學會全球網和池田大作官方網站沒有能用的站內搜尋。想用關鍵字查這兩站，要先建一次本機索引：
 
-- 在 Claude Code 裡說「幫我建 sgi 的本機索引」，它會在背景跑。
-- 或自己在終端機跑 skill 資料夾裡的 `node sgi.mjs index`。
+- **Claude Code**：打 `/sgi:setup`。它會檢查 Node 版本、在背景建索引，跑完告訴你結果。這段時間可以照常聊天，但對話要開著；關掉的話再打一次 `/sgi:setup` 會接著抓。它也會給你可以貼到終端機跑的完整指令。
+- **Codex**：說「幫我建 sgi 的本機索引」，或在終端機跑 `node ~/.agents/skills/sgi/sgi.mjs index`。
+- **其他**：在終端機跑 skill 資料夾裡的 `node sgi.mjs index`。
 
 說明：
 
