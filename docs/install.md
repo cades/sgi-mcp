@@ -48,7 +48,7 @@ https://sgi-mcp.你的名字.workers.dev
 1. 打開 [claude.ai](https://claude.ai) → 左下角頭像 → **Settings** → **Connectors** → **Add custom connector**。
 2. 名稱：隨便取，例如「SGI 官方資料」。
 3. 網址：你的網址，**後面加上 `/mcp`**，例如 `https://sgi-mcp.你的名字.workers.dev/mcp`。
-4. 驗證方式選 **API key**，送出方式選 **Authorization: Bearer**，貼上你的鑰匙。
+4. 驗證方式選 **API key**，送出方式選 **Authorization: Bearer**，貼上你的鑰匙。畫面可能會自動選到 OAuth，要手動改成 API key。
 5. 按 Add。
 
 在網頁加好之後，手機 App 也能用。
@@ -84,6 +84,7 @@ sokaglobal 的《新人間革命》中文版只有第 30 卷，不是全套，�
 | 想換鑰匙 | 第 3 步改成新的；Claude 那邊的 connector 刪掉重加。ChatGPT 的連線會自動失效，重新連線時輸入新鑰匙 |
 | 授權頁說「鑰匙不對」 | 貼的跟第 3 步設的不一樣，按「再試一次」重貼 |
 | 授權頁說「還沒設鑰匙」 | 先做第 3 步 |
+| 授權頁按「允許」沒反應，再按一次變成「無法授權」 | 2026-12-18 之前部署的版本有這個問題。Claude 改用 API key（第 4 步）就能接；ChatGPT 只能用 OAuth，要先更新成新版 |
 | 查不到池田先生的文章 | 剛裝好的 7 小時內是正常的，等索引建完；或直接貼文章網址請它讀 |
 | 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/sgi-sources/issues) 開一個 issue，附上截圖 |
 

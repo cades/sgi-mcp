@@ -75,6 +75,11 @@ function submit(call: ReturnType<typeof setup>["call"], consent: Awaited<ReturnT
   });
 }
 
+/** Where the page shown after pressing a button sends the browser. */
+function sentBackTo(response: Response) {
+  return new URL(response.headers.get("refresh")?.match(/^0;url=(.+)$/)?.[1] ?? "");
+}
+
 test("沒帶鑰匙的 /mcp 回 401，並指向這個 Worker 自己的 OAuth 說明", async () => {
   const { call } = setup();
   const response = await call("/mcp", initialize());
@@ -114,8 +119,7 @@ test("ChatGPT 的流程：註冊、輸入鑰匙同意、換 token、用 token �
   assert.match(await wrong.text(), /鑰匙不對/);
 
   const approved = await submit(call, consent, { decision: "approve", key: KEY });
-  assert.equal(approved.status, 302);
-  const location = new URL(approved.headers.get("location") ?? "");
+  const location = sentBackTo(approved);
   assert.equal(`${location.origin}${location.pathname}`, CHATGPT_CALLBACK);
   assert.equal(location.searchParams.get("state"), "state-123");
   assert.equal(location.searchParams.get("iss"), ORIGIN);
@@ -152,7 +156,7 @@ async function authorize(call: ReturnType<typeof setup>["call"]) {
   const clientId = await register(call);
   const consent = await openConsent(call, clientId);
   const approved = await submit(call, consent, { decision: "approve", key: KEY });
-  return exchangeCode(call, clientId, consent, new URL(approved.headers.get("location") ?? ""));
+  return exchangeCode(call, clientId, consent, sentBackTo(approved));
 }
 
 const refresh = (call: ReturnType<typeof setup>["call"], tokens: { clientId: string; refresh_token: string }) =>
@@ -192,8 +196,22 @@ test("按拒絕不用輸入鑰匙，ChatGPT 收到 access_denied", async () => {
   const { call } = setup();
   const consent = await openConsent(call, await register(call));
   const denied = await submit(call, consent, { decision: "deny" });
-  assert.equal(denied.status, 302);
-  assert.equal(new URL(denied.headers.get("location") ?? "").searchParams.get("error"), "access_denied");
+  assert.equal(sentBackTo(denied).searchParams.get("error"), "access_denied");
+});
+
+test("按允許或拒絕後用網頁帶回 App，不用 302：授權頁的 form-action 'self' 會讓瀏覽器擋下送出表單後的跨站轉址", async () => {
+  const { call } = setup();
+  const answers: Record<string, string>[] = [{ decision: "approve", key: KEY }, { decision: "deny" }];
+  for (const fields of answers) {
+    const consent = await openConsent(call, await register(call));
+    assert.match(consent.page.headers.get("content-security-policy") ?? "", /form-action 'self';/);
+    const response = await submit(call, consent, fields);
+    assert.equal(response.status, 200, fields.decision);
+    const target = sentBackTo(response);
+    assert.equal(`${target.origin}${target.pathname}`, CHATGPT_CALLBACK);
+    const link = (await response.text()).match(/<a href="([^"]+)"/)?.[1].replaceAll("&#38;", "&");
+    assert.equal(link, target.href, "沒有自動跳轉時，頁面上要有同一個連結可以按");
+  }
 });
 
 test("App 自己報的名字會被跳脫，不會變成網頁裡的程式", async () => {
