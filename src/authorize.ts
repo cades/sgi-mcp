@@ -38,6 +38,16 @@ ${body}
   );
 }
 
+/**
+ * Browsers apply the consent page's form-action to every redirect that follows the form, so a 302
+ * to the app would be blocked. A page that navigates by itself is not part of the form submission.
+ */
+function sendBack(redirectTo: string, headers = new Headers()) {
+  headers.delete("location");
+  headers.set("refresh", `0;url=${redirectTo}`);
+  return page("正在回到 App", `<p>沒有自動跳轉的話，請<a href="${escape(redirectTo)}">按這裡繼續</a>。</p>`, 200, headers);
+}
+
 function consentForm(details: ConsentDescription, handle: string) {
   const origin = details.clientDomain
     ? `<p>這個 App 由 <strong>${escape(details.clientDomain)}</strong> 發布。</p>`
@@ -69,7 +79,7 @@ async function decide(request: Request, oauth: OAuthHelpers, key: string) {
 
   if (form.get("decision") !== "approve") {
     const denied = await oauth.denyConsent(request, handle);
-    return new Response(null, { status: 302, headers: denied.headers });
+    return sendBack(denied.redirectTo, denied.headers);
   }
 
   if (!matchesKey(String(form.get("key") ?? ""), key)) {
@@ -85,8 +95,7 @@ async function decide(request: Request, oauth: OAuthHelpers, key: string) {
     scope: approved.request.scope,
     props: { keyFingerprint: keyFingerprint(key) },
   });
-  approved.headers.set("location", redirectTo);
-  return new Response(null, { status: 302, headers: approved.headers });
+  return sendBack(redirectTo, approved.headers);
 }
 
 export async function handleAuthorize(request: Request, env: AuthorizeEnv): Promise<Response> {
@@ -97,7 +106,9 @@ export async function handleAuthorize(request: Request, env: AuthorizeEnv): Prom
   try {
     return request.method === "POST" ? await decide(request, env.OAUTH_PROVIDER, key) : await ask(request, env.OAUTH_PROVIDER);
   } catch (error) {
-    if (error instanceof AuthorizationError && error.redirectTo) return Response.redirect(error.redirectTo, 302);
+    if (error instanceof AuthorizationError && error.redirectTo) {
+      return request.method === "POST" ? sendBack(error.redirectTo) : Response.redirect(error.redirectTo, 302);
+    }
     if (error instanceof AuthorizationError) return page("無法授權", `<p>${escape(error.description)}</p>`, 400);
     if (error instanceof CimdFetchError) return page("無法授權", "<p>無法確認是哪個 App 在要求授權，請稍後再試。</p>", 400);
     throw error;
