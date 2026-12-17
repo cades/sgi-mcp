@@ -6,7 +6,7 @@ import { crawlTick } from "./crawler.ts";
 import type { Db } from "./db.ts";
 import { createFetchPage, createFetchText } from "./http.ts";
 import { createServer } from "./server.ts";
-import { skillCatalog } from "./skills.ts";
+import { attachSkills } from "./skills.ts";
 import { INDEXED_SITES } from "./sources/indexed-sites.ts";
 
 type Env = { MCP_KEY?: string; DB?: Db };
@@ -24,7 +24,7 @@ const mcpHandler = {
     }
     return createMcpHandler(async () => {
       const server = createServer(createFetchText(), env.DB ?? null);
-      (await skillCatalog()).attach(server);
+      await attachSkills(server);
       return server;
     }).fetch(request);
   },
