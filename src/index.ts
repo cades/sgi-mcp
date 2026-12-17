@@ -6,6 +6,7 @@ import { crawlTick } from "./crawler.ts";
 import type { Db } from "./db.ts";
 import { createFetchPage, createFetchText } from "./http.ts";
 import { createServer } from "./server.ts";
+import { skillCatalog } from "./skills.ts";
 import { INDEXED_SITES } from "./sources/indexed-sites.ts";
 
 type Env = { MCP_KEY?: string; DB?: Db };
@@ -21,7 +22,11 @@ const mcpHandler = {
       if (stale) await env.OAUTH_PROVIDER.revokeGrant(stale.grantId, stale.userId);
       return new Response("Unauthorized", { status: 401, headers: { "www-authenticate": 'Bearer error="invalid_token"' } });
     }
-    return createMcpHandler(() => createServer(createFetchText(), env.DB ?? null)).fetch(request);
+    return createMcpHandler(async () => {
+      const server = createServer(createFetchText(), env.DB ?? null);
+      (await skillCatalog()).attach(server);
+      return server;
+    }).fetch(request);
   },
 };
 
