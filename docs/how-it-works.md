@@ -10,7 +10,7 @@ Claude／ChatGPT ──(鑰匙或 OAuth 通行證)──▶ 你的 Worker /mcp �
 ```
 
 1. AI 呼叫你的 Worker 網址 `/mcp`，header 帶 `Authorization: Bearer <你的鑰匙>`，或帶 OAuth 通行證。都不對或沒帶，一律回 401，並告訴 AI 去哪裡走 OAuth。
-2. Worker 是一個 MCP server，提供 `search`、`read`、`define` 三個工具，並附上使用規則（只根據查到的內容回答、附原文連結、查不到就說查不到）。
+2. Worker 是一個 MCP server，提供 `search`、`read`、`define` 三個工具，並附上使用規則（只根據查到的內容回答、附原文連結、查不到就說查不到）。另外提供四個 skill（查證引文、準備御書研讀、解釋名詞、找池田先生的指導），內容是 `guide/workflows.md` 的做事步驟；Claude Code 會列成 `/sgi:verify-quote` 這類指令。
 3. 工具只會連到這四個網站，而且只用 https：`cht.sgilibrary.org`、`www.twsgi.org.tw`、`www.sokaglobal.org`、`www.daisakuikeda.org`。其他網址直接拒絕。
 4. 抓回來的 HTML 在 Worker 裡解析成標題、出處、日期、內文，再交給 Claude。
 
@@ -83,6 +83,7 @@ Claude／ChatGPT ──(鑰匙或 OAuth 通行證)──▶ 你的 Worker /mcp �
 | `src/index.ts` | Worker 入口：OAuth 設定、檢查鑰匙或通行證、接 MCP 請求、跑排程 |
 | `src/authorize.ts` | OAuth 授權頁：輸入鑰匙才發通行證 |
 | `src/server.ts` | MCP server 的工具說明；使用規則從 `guide/rules.md` 讀進來 |
+| `src/skills.ts` | 把 `guide/workflows.md` 的四段做事步驟做成 MCP skill（`skills/list`、`skills/get`，檔案走 `resources/read`） |
 | `src/inputs.ts` | 三個工具的參數規格，MCP server 和 skill 版的小程式共用 |
 | `src/tools.ts` | `search`、`read`、`define` |
 | `src/http.ts` | 對外請求：網站白名單、逾時、ETag |
@@ -91,5 +92,5 @@ Claude／ChatGPT ──(鑰匙或 OAuth 通行證)──▶ 你的 Worker /mcp �
 | `src/sources/*.ts` | 每個網站的解析程式 |
 | `src/cli.ts`、`src/cli-main.ts` | skill 版的小程式：`search`、`read`、`define`、`index`、`status` |
 | `src/sqlite-db.ts` | 讓 Node 內建的 SQLite 用起來像 D1，skill 版的本機索引和測試都用它 |
-| `guide/` | 使用規則和做事步驟，MCP 版和 skill 版共用 |
+| `guide/` | 使用規則和做事步驟，MCP 版（instructions 和 skill）和 skill 版共用 |
 | `skill/sgi/` | skill 版：`SKILL.md` 加上打包好的 `sgi.mjs`（`npm run build:skill` 產生）；`setup/SKILL.md` 是建本機索引的 `/sgi:setup` |
