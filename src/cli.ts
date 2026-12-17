@@ -103,7 +103,7 @@ async function run(argv: string[], deps: CliDeps): Promise<unknown> {
     case "read":
       return read(deps.fetchText, READ_INPUT.parse({ ref: words.join(" "), part: optionalNumber(values.part) }));
     case "define":
-      return define(deps.fetchText, DEFINE_INPUT.parse({ term: words[0], page: optionalNumber(values.page) }));
+      return define(deps.fetchText, DEFINE_INPUT.parse({ term: words.join(" "), page: optionalNumber(values.page) }));
     case "index":
       return buildIndex(deps, sites, sleep);
     case "status":

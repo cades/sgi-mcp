@@ -100,6 +100,12 @@ test("read 和 define：參數跟 MCP 工具一樣", async () => {
   assert.equal(h.json().term, "一念三千");
 });
 
+test("define：詞裡有空格時整個拿去查，不會只查第一段", async () => {
+  const h = harness({ routes: [["/dictionary/", "sgilibrary/dictionary-search.html"]] });
+  assert.equal(await h.run("define", "南無", "妙法蓮華經"), 0);
+  assert.equal(h.json().term, "南無 妙法蓮華經");
+});
+
 test("輸入不合格：不連網，錯誤寫到 stderr，結束碼 1", async () => {
   const h = harness();
   assert.equal(await h.run("search", "一"), 1);

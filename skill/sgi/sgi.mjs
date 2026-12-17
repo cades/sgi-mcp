@@ -13510,7 +13510,7 @@ async function run(argv, deps) {
 			part: optionalNumber(values.part)
 		}));
 		case "define": return define(deps.fetchText, DEFINE_INPUT.parse({
-			term: words[0],
+			term: words.join(" "),
 			page: optionalNumber(values.page)
 		}));
 		case "index": return buildIndex(deps, sites, sleep);
