@@ -14,6 +14,7 @@ type HelpersEnv = Env & { OAUTH_PROVIDER: OAuthHelpers };
 type Props = { keyFingerprint?: string };
 
 const DAY = 86_400;
+const IDLE_LIMIT = 90 * DAY;
 
 const mcpHandler = {
   async fetch(request: Request, env: HelpersEnv, ctx: { props: Props; auth: { token: string } }) {
@@ -51,8 +52,12 @@ function createProvider(origin: string) {
     scopesSupported: SCOPES,
     requiredScopes: ["mcp:read"],
     resourceMetadata: { resource, authorization_servers: [origin], resource_name: "創價學會官方資料" },
-    // A connection stays signed in while it is used at least once a month.
-    refreshTokenIdleTTL: 30 * DAY,
+    // A connection stays signed in while it is used at least once every 90 days.
+    refreshTokenTTL: IDLE_LIMIT,
+    refreshTokenIdleTTL: IDLE_LIMIT,
+    // A registration is renewed only in the second half of its lifetime, so anything
+    // shorter than twice the idle limit can expire under a connection that is still valid.
+    clientRegistrationTTL: 2 * IDLE_LIMIT,
     // Claude Code, Codex CLI and claude.ai's API-key option send MCP_KEY itself as the bearer token.
     resolveExternalToken: async ({ token, env }) => (matchesKey(token, env.MCP_KEY) ? { props: { keyFingerprint: keyFingerprint(token) }, audience: resource } : null),
   });
