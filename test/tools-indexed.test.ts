@@ -66,10 +66,15 @@ test("排程還沒跑過（連資料表都沒有）：不算錯誤，說索引�
   assert.match(String(result.sources[0].index), /索引還沒建立/);
 });
 
-test("沒有設定 D1：這兩個來源回錯誤訊息，其他來源不受影響", async () => {
+test("沒有索引資料庫（skill 版沒建索引）：不算錯誤，說沒有索引、查不到不代表沒有", async () => {
   const result = await search(noWeb, { query: "人間革命", sources: ["sokaglobal", "daisakuikeda"] });
+  assert.deepEqual(result.results, []);
   assert.equal(result.sources.length, 2);
-  for (const summary of result.sources) assert.match(String(summary.error), /D1/);
+  for (const summary of result.sources) {
+    assert.equal(summary.error, undefined);
+    assert.equal(summary.has_more, false);
+    assert.match(String(summary.index), /沒有建這個網站的索引.*查不到不代表網站上沒有/);
+  }
 });
 
 const servePath = (path: string): FetchText => async () => readFileSync(new URL(`./fixtures/${path}`, import.meta.url), "utf8");

@@ -149,8 +149,10 @@ async function searchTwsgi(fetchText: FetchText, query: string, page: number) {
 type SearchOutcome = { summary: { source: string } & Record<string, unknown>; results: object[] };
 type Searcher = (fetchText: FetchText, query: string, page: number, db: Db | null) => Promise<SearchOutcome>;
 
+const NO_INDEX_NOTE = "沒有建這個網站的索引，所以沒有搜尋；查不到不代表網站上沒有";
+
 function indexStatusNote({ checked, pending }: { checked: boolean; pending: number }) {
-  if (!checked) return "索引還沒建立：部署後排程會自動開始抓，查不到不代表網站上沒有";
+  if (!checked) return "索引還沒建立，查不到不代表網站上沒有";
   if (pending > 0) return `索引建立中，還有 ${pending} 頁沒抓，查不到不代表網站上沒有`;
   return null;
 }
@@ -158,7 +160,7 @@ function indexStatusNote({ checked, pending }: { checked: boolean; pending: numb
 const searchIndexedSite =
   (site: IndexedSite): Searcher =>
   async (_fetchText, query, page, db) => {
-    if (!db) throw new SourceError("這個來源要用自己的索引資料庫（D1），目前沒有設定");
+    if (!db) return { summary: { source: site.label, has_more: false, index: NO_INDEX_NOTE }, results: [] };
     const [found, status] = await Promise.all([
       searchIndex(db, site.id, query, page, INDEX_PAGE_SIZE),
       indexStatus(db, site.id, Date.now()),
