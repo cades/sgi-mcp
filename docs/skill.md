@@ -20,22 +20,22 @@ claude.ai 網頁、桌面 App 和手機只能用 MCP 版：那裡的抓網頁功
 在 Claude Code 裡輸入：
 
 ```
-/plugin install sgi --marketplace cades/sgi-mcp
+/plugin install sgi --marketplace cades/sgi-sources
 ```
 
-（舊版 Claude Code 分兩步：`/plugin marketplace add cades/sgi-mcp`，再 `/plugin install sgi@sgi-mcp`。）
+（舊版 Claude Code 分兩步：`/plugin marketplace add cades/sgi-sources`，再 `/plugin install sgi@sgi-sources`。）
 
 裝好後直接問就會用到，例如「御書裡怎麼說『一念三千』？」；也可以打 `/sgi:sgi 開目抄的重點`。想搜尋創價學會全球網和池田大作官方網站的話，打 `/sgi:setup` 建本機索引（見下面）。
 
-- 更新：`claude plugin update sgi@sgi-mcp`。
+- 更新：`claude plugin update sgi@sgi-sources`。
 - 不想用外掛：把 `skill/sgi` 整個資料夾複製到 `~/.claude/skills/sgi`。
 
 ## 安裝：Codex
 
 ```sh
-git clone https://github.com/cades/sgi-mcp.git
+git clone https://github.com/cades/sgi-sources.git
 mkdir -p ~/.agents/skills
-cp -R sgi-mcp/skill/sgi ~/.agents/skills/sgi
+cp -R sgi-sources/skill/sgi ~/.agents/skills/sgi
 ```
 
 Codex 的沙盒預設不能連網，小程式會查不到東西。在 `~/.codex/config.toml` 加：

@@ -7,8 +7,8 @@ export type PageResponse = { status: number; etag: string | null; text: string |
 export type FetchPage = (url: string, etag: string | null) => Promise<PageResponse>;
 
 export const USER_AGENTS = {
-  server: "sgi-mcp/0.1 (self-hosted MCP server; personal study use)",
-  cli: "sgi-mcp/0.1 (command-line skill; personal study use)",
+  server: "sgi-sources/0.1 (self-hosted MCP server; personal study use)",
+  cli: "sgi-sources/0.1 (command-line skill; personal study use)",
 };
 const TIMEOUT_MS = 15_000;
 const MAX_CHARS = 2_000_000;

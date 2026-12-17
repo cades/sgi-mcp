@@ -8,7 +8,7 @@
 
 | 東西 | 版權 | 授權 |
 |---|---|---|
-| 這個 repo 的程式碼、測試、文件 | sgi-mcp 的貢獻者 | [MIT](LICENSE) |
+| 這個 repo 的程式碼、測試、文件 | sgi-sources 的貢獻者 | [MIT](LICENSE) |
 | 被查詢的網站內容（御書、法華經、辭典、池田先生的著作與指導、學會消息、圖片） | 創價學會及各網站的權利人 | **不在 MIT 範圍內**，依各網站的使用條款 |
 
 這個 repo **不含任何網站內容**：
@@ -56,4 +56,4 @@ sokaglobal 和 daisakuikeda 的條款原文（2026-12 查閱）：
 
 ## 權利人如果有意見
 
-如果創價學會、SGI、台灣創價學會或相關權利人希望這個專案調整做法、移除某個來源或下架，請在這個 repo [開 issue](https://github.com/cades/sgi-mcp/issues)，我們會配合處理。
+如果創價學會、SGI、台灣創價學會或相關權利人希望這個專案調整做法、移除某個來源或下架，請在這個 repo [開 issue](https://github.com/cades/sgi-sources/issues)，我們會配合處理。

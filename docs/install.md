@@ -18,10 +18,10 @@
 
 點這個按鈕：
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/sgi-mcp)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/sgi-sources)
 
 1. 登入 Cloudflare，再連結你的 GitHub。
-2. 名稱保持 `sgi-mcp`，其他都不用改。
+2. Worker 的名稱保持 `sgi-mcp`，其他都不用改。repo 的名稱跟它不一樣沒關係。
 3. 按 Deploy（部署），等它跑完，大約 1～2 分鐘。
 
 ## 第 2 步：產生一把鑰匙
@@ -85,12 +85,12 @@ sokaglobal 的《新人間革命》中文版只有第 30 卷，不是全套，�
 | 授權頁說「鑰匙不對」 | 貼的跟第 3 步設的不一樣，按「再試一次」重貼 |
 | 授權頁說「還沒設鑰匙」 | 先做第 3 步 |
 | 查不到池田先生的文章 | 剛裝好的 7 小時內是正常的，等索引建完；或直接貼文章網址請它讀 |
-| 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/sgi-mcp/issues) 開一個 issue，附上截圖 |
+| 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/sgi-sources/issues) 開一個 issue，附上截圖 |
 
 ## 注意
 
 - 這不是創價學會的官方工具。信仰和教學上的問題，以學會的指導為準。
 - AI 還是可能讀錯、摘錯。引用之前點原文連結核對，以官網原文為準。
-- 鑰匙要自己保管好。這個程式「按現狀」提供，作者不負任何保證或責任，詳見 README 的「使用風險」。
+- 鑰匙要自己保管好。這個程式「按現狀」提供，作者不負任何保證或責任，詳見 [README 的「使用風險」](../README.md#使用風險)。
 - 只給自己學習用。不要把網址和鑰匙給別人，也不要大量轉貼查到的全文。
-- 詳細的版權說明在 [COPYRIGHT.md](../COPYRIGHT.md)，程式怎麼運作在 [how-it-works.md](how-it-works.md)。
+- 詳細的版權說明在 [COPYRIGHT.md](../COPYRIGHT.md)，程式怎麼運作在 [how-it-works.md](how-it-works.md)，用指令部署或接其他 AI 看 [mcp.md](mcp.md)。

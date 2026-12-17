@@ -5470,8 +5470,8 @@ var ALLOWED_HOSTS = [
 	"www.daisakuikeda.org"
 ];
 var USER_AGENTS = {
-	server: "sgi-mcp/0.1 (self-hosted MCP server; personal study use)",
-	cli: "sgi-mcp/0.1 (command-line skill; personal study use)"
+	server: "sgi-sources/0.1 (self-hosted MCP server; personal study use)",
+	cli: "sgi-sources/0.1 (command-line skill; personal study use)"
 };
 var TIMEOUT_MS = 15e3;
 var MAX_CHARS = 2e6;

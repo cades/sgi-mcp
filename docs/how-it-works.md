@@ -10,7 +10,7 @@ Claude／ChatGPT ──(鑰匙或 OAuth 通行證)──▶ 你的 Worker /mcp �
 ```
 
 1. AI 呼叫你的 Worker 網址 `/mcp`，header 帶 `Authorization: Bearer <你的鑰匙>`，或帶 OAuth 通行證。都不對或沒帶，一律回 401，並告訴 AI 去哪裡走 OAuth。
-2. Worker 是一個 MCP server，提供 `search`、`read`、`define` 三個工具，並附上使用規則（只根據查到的內容回答、附原文連結、查不到就說查不到）。另外提供四個 skill（查證引文、準備御書研讀、解釋名詞、找池田先生的指導），內容是 `guide/workflows.md` 的做事步驟；Claude Code 會列成 `/sgi:verify-quote` 這類指令。
+2. Worker 是一個 MCP server，提供 `search`、`read`、`define` 三個工具，並附上使用規則（只根據查到的內容回答、附原文連結、查不到就說查不到）。另外提供[四個指令](mcp.md#四個指令claude-code)（查證引文、準備御書研讀、解釋名詞、找池田先生的指導），內容是 `guide/workflows.md` 的做事步驟；Claude Code 會列成 `/sgi:verify-quote` 這類指令。
 3. 工具只會連到這四個網站，而且只用 https：`cht.sgilibrary.org`、`www.twsgi.org.tw`、`www.sokaglobal.org`、`www.daisakuikeda.org`。其他網址直接拒絕。
 4. 抓回來的 HTML 在 Worker 裡解析成標題、出處、日期、內文，再交給 Claude。
 
@@ -46,7 +46,7 @@ Claude／ChatGPT ──(鑰匙或 OAuth 通行證)──▶ 你的 Worker /mcp �
 - 每秒最多一次請求。sokaglobal 的 robots.txt 給 AI 和搜尋引擎爬蟲的規定也是兩次請求至少間隔 1 秒。
 - 用條件式請求：抓 sitemap 和頁面時帶上次的 ETag（網站給的版本標記），沒改過網站只回 304，不用重傳內容。sitemap 的 `lastmod` 沒變的頁不重抓。
 - 不抓站內搜尋結果頁、首頁和工具頁。
-- User-Agent 是 `sgi-mcp/0.1 (self-hosted MCP server; personal study use)`，網站管理者看得出是誰。
+- User-Agent 是 `sgi-sources/0.1 (self-hosted MCP server; personal study use)`，網站管理者看得出是誰。
 - 發請求前先在 D1 記下「這頁我在抓了」。所以 Worker 中途被 Cloudflare 砍掉，或 D1 當天的寫入額度用完時，不會每分鐘重抓同一頁。
 - 失敗的頁 10 分鐘後重試，每失敗一次等待加倍，最多等 7 天。404 的頁直接從索引移除。
 - sitemap 突然少了一半以上，當作網站出問題，不刪舊頁。
