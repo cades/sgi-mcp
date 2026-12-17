@@ -37,6 +37,21 @@ sokaglobal 和 daisakuikeda 沒有能用的站內搜尋，所以你自己的 Wor
 
 使用規則寫在 [`guide/rules.md`](guide/rules.md)，MCP server 的 `instructions` 就是這份，接上就會自動帶給 AI：只根據查到的內容回答、每段附原文連結、查不到就說查不到、不要拿記憶補。查證引文、準備御書研讀這類做事步驟寫在 [`guide/workflows.md`](guide/workflows.md)。
 
+## Skill（Claude Code 的指令）
+
+server 也用 MCP 的 [Skills 擴充](https://modelcontextprotocol.io/seps/2640-skills-extension) 提供四個 skill。內容就是 [`guide/workflows.md`](guide/workflows.md) 的做事步驟：
+
+| skill | 做什麼 |
+|---|---|
+| `verify-quote` | 查證一段話是不是出自御書或池田先生，找出原文和出處 |
+| `gosho-study` | 準備一篇御書的研讀 |
+| `explain-term` | 解釋一個佛法名詞 |
+| `ikeda-guidance` | 找池田先生對某個主題的指導 |
+
+Claude Code 會把它們列成指令：`/<你幫這個 server 取的名字>:verify-quote`。例如用 `claude mcp add` 時取名 `sgi`，就是 `/sgi:verify-quote`；從 claude.ai 加的 connector 會變成 `/claude_ai_<connector 名稱>:verify-quote`。可以自己打，也可以讓 Claude 自己挑來用。
+
+Claude Desktop app 不支援 connector 帶來的 skill；claude.ai 網頁和手機的一般對話有沒有支援，官方還沒寫清楚（2026-12）。沒有 skill 的地方照樣能用三個工具，使用規則也照樣會帶到。
+
 ## 授權與版權
 
 - **程式碼**：[MIT 授權](LICENSE)。
@@ -130,6 +145,7 @@ echo 'export SGI_MCP_KEY=<你的鑰匙>' >> ~/.zshrc   # 開新的終端機視�
 - 在那個對話裡**關掉 Claude 的網路搜尋**。程式沒辦法替你關；開著的話，AI 可能還是會去查其他網站。
 - 可以直接問：「御書裡怎麼說『一念三千』？附原文連結。」
 - 也可以直接貼官網文章的網址：「讀這篇 https://www.sokaglobal.org/cht/… 整理重點」。
+- 用 Claude Code 的話，可以打 `/sgi:verify-quote 「…」` 查證一段引文（`sgi` 換成你幫 server 取的名字）。
 
 ## 開發
 
