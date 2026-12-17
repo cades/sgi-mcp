@@ -21,7 +21,7 @@
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/sgi-sources)
 
 1. 登入 Cloudflare，再連結你的 GitHub。
-2. Worker 的名稱保持 `sgi-mcp`，其他都不用改。repo 的名稱跟它不一樣沒關係。
+2. Worker 的名稱要是 `sgi-mcp`，不是的話就改成這個。其他都不用改，repo 的名稱跟它不一樣沒關係。
 3. 按 Deploy（部署），等它跑完，大約 1～2 分鐘。
 
 ## 第 2 步：產生一把鑰匙
