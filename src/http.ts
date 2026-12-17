@@ -6,7 +6,10 @@ export type FetchText = (url: string) => Promise<string>;
 export type PageResponse = { status: number; etag: string | null; text: string | null };
 export type FetchPage = (url: string, etag: string | null) => Promise<PageResponse>;
 
-const USER_AGENT = "sgi-mcp/0.1 (self-hosted MCP server; personal study use)";
+export const USER_AGENTS = {
+  server: "sgi-mcp/0.1 (self-hosted MCP server; personal study use)",
+  cli: "sgi-mcp/0.1 (command-line skill; personal study use)",
+};
 const TIMEOUT_MS = 15_000;
 const MAX_CHARS = 2_000_000;
 
@@ -20,11 +23,11 @@ export function assertAllowedUrl(url: string): URL {
   return parsed;
 }
 
-export function createFetchText(fetchImpl: typeof fetch = fetch): FetchText {
+export function createFetchText(fetchImpl: typeof fetch = fetch, userAgent = USER_AGENTS.server): FetchText {
   return async (url) => {
     assertAllowedUrl(url);
     const response = await fetchImpl(url, {
-      headers: { "user-agent": USER_AGENT, accept: "text/html" },
+      headers: { "user-agent": userAgent, accept: "text/html" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (response.url) assertAllowedUrl(response.url);
@@ -35,11 +38,11 @@ export function createFetchText(fetchImpl: typeof fetch = fetch): FetchText {
   };
 }
 
-export function createFetchPage(fetchImpl: typeof fetch = fetch): FetchPage {
+export function createFetchPage(fetchImpl: typeof fetch = fetch, userAgent = USER_AGENTS.server): FetchPage {
   return async (url, etag) => {
     assertAllowedUrl(url);
     const response = await fetchImpl(url, {
-      headers: { "user-agent": USER_AGENT, ...(etag ? { "if-none-match": etag } : {}) },
+      headers: { "user-agent": userAgent, ...(etag ? { "if-none-match": etag } : {}) },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (response.url) assertAllowedUrl(response.url);

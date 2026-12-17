@@ -6,6 +6,8 @@
 
 **不會寫程式也能裝**：看[安裝說明](docs/install.md)，點按鈕部署、設一把鑰匙、接到 Claude，大約 15 分鐘，全部免費。
 
+**用 Claude Code 或 Codex 的人**也可以裝 [skill 版](docs/skill.md)，不用架 Worker。
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cades/sgi-mcp)
 
 ## 查得到什麼
@@ -33,7 +35,7 @@ sokaglobal 和 daisakuikeda 沒有能用的站內搜尋，所以你自己的 Wor
 | `read(ref, part?)` | 讀一頁御書、一頁法華經，或一篇文章（台灣學會、創價學會全球網、池田大作官方網站）。`ref` 用 `search` 給的，或直接貼這些網站的內文頁網址 |
 | `define(term, page?)` | 查佛教哲學大辭典 |
 
-使用規則寫在 MCP server 的 `instructions` 裡，接上就會自動帶給 AI：只根據查到的內容回答、每段附原文連結、查不到就說查不到、不要拿記憶補。
+使用規則寫在 [`guide/rules.md`](guide/rules.md)，MCP server 的 `instructions` 就是這份，接上就會自動帶給 AI：只根據查到的內容回答、每段附原文連結、查不到就說查不到、不要拿記憶補。查證引文、準備御書研讀這類做事步驟寫在 [`guide/workflows.md`](guide/workflows.md)。
 
 ## 授權與版權
 
@@ -50,6 +52,18 @@ sokaglobal 和 daisakuikeda 沒有能用的站內搜尋，所以你自己的 Wor
 - **查不到不代表沒有**：官網改版時，某些來源可能暫時查不到或解析錯。
 - **你的帳號你負責**：Worker 架在你自己的 Cloudflare 帳號上。費用、鑰匙保管、遵守各網站的條款，都由你自己負責。免費方案就夠用，付費方案會照用量計費。
 - **不提供保證**：程式依 [MIT 授權](LICENSE)「按現狀」提供，作者不負任何保證或責任。
+
+## 不想架 Worker：skill 版
+
+用 Claude Code 或 Codex 的話，可以不架 Worker，改裝 skill：AI 照說明書跑一個小程式去查同樣的官方網站，結果跟 MCP 版一樣。Claude Code：
+
+```
+/plugin install sgi --marketplace cades/sgi-mcp
+```
+
+想搜尋創價學會全球網和池田大作官方網站，裝好後打 `/sgi:setup` 建本機索引（第一次約 35 分鐘）。
+
+Codex 和其他工具的裝法、本機索引、跟 MCP 版的差別（例如「只查官方網站」要靠 AI 自己遵守），看 [skill 版說明](docs/skill.md)。claude.ai 網頁、桌面 App 和手機只能用 MCP 版。
 
 ## 自己架在 Cloudflare
 
@@ -120,8 +134,9 @@ echo 'export SGI_MCP_KEY=<你的鑰匙>' >> ~/.zshrc   # 開新的終端機視�
 ## 開發
 
 ```sh
-npm test        # 單元測試
-npm run build   # 型別檢查＋打包
+npm test              # 單元測試，也檢查 skill/sgi 的打包檔有沒有過期
+npm run build         # 型別檢查＋打包 Worker
+npm run build:skill   # 打包 skill 版的 skill/sgi/sgi.mjs，複製 guide/ 的規則
 ```
 
 測試用的 HTML 放在 `test/fixtures/`，是照網站結構手寫、內文換成假字的版本。真實網頁有版權，不要放進 repo。如果本機有 `research/fixtures/`（已在 `.gitignore`），`test/real-pages.test.ts` 會順便用真實網頁再測一次，沒有就跳過。

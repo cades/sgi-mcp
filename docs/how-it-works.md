@@ -82,9 +82,14 @@ Claude／ChatGPT ──(鑰匙或 OAuth 通行證)──▶ 你的 Worker /mcp �
 |---|---|
 | `src/index.ts` | Worker 入口：OAuth 設定、檢查鑰匙或通行證、接 MCP 請求、跑排程 |
 | `src/authorize.ts` | OAuth 授權頁：輸入鑰匙才發通行證 |
-| `src/server.ts` | MCP server 的使用規則和工具說明 |
+| `src/server.ts` | MCP server 的工具說明；使用規則從 `guide/rules.md` 讀進來 |
+| `src/inputs.ts` | 三個工具的參數規格，MCP server 和 skill 版的小程式共用 |
 | `src/tools.ts` | `search`、`read`、`define` |
 | `src/http.ts` | 對外請求：網站白名單、逾時、ETag |
 | `src/crawler.ts` | 排程：讀 sitemap、挑頁、抓頁、重試 |
 | `src/db.ts` | D1 的資料表、寫入、搜尋 |
 | `src/sources/*.ts` | 每個網站的解析程式 |
+| `src/cli.ts`、`src/cli-main.ts` | skill 版的小程式：`search`、`read`、`define`、`index`、`status` |
+| `src/sqlite-db.ts` | 讓 Node 內建的 SQLite 用起來像 D1，skill 版的本機索引和測試都用它 |
+| `guide/` | 使用規則和做事步驟，MCP 版和 skill 版共用 |
+| `skill/sgi/` | skill 版：`SKILL.md` 加上打包好的 `sgi.mjs`（`npm run build:skill` 產生）；`setup/SKILL.md` 是建本機索引的 `/sgi:setup` |

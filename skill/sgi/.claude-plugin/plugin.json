@@ -1,0 +1,13 @@
+{
+  "name": "sgi",
+  "description": "只從創價學會官方網站查御書、法華經、佛教哲學大辭典和池田先生的指導（不用架 MCP server）",
+  "author": {
+    "name": "cades"
+  },
+  "homepage": "https://github.com/cades/sgi-mcp",
+  "license": "MIT",
+  "skills": [
+    "./",
+    "./setup"
+  ]
+}

@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "cf dev",
     "typecheck": "tsc --noEmit",
-    "test": "node --import ./test/cloudflare-workers-stub.ts --test",
+    "test": "node --import ./test/node-hooks.ts --test",
     "build": "tsc --noEmit && cf build",
+    "build:skill": "vite build --config vite.skill.config.ts",
     "deploy": "npm test && tsc --noEmit && cf deploy"
   },
   "dependencies": {
