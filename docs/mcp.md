@@ -97,6 +97,6 @@ echo 'export SGI_MCP_KEY=<你的鑰匙>' >> ~/.zshrc   # 開新的終端機視�
 ## 兩種驗證方式
 
 - **直接帶鑰匙**：`Authorization: Bearer <你的鑰匙>`。Claude Code、Codex CLI、claude.ai 的 API key 選項用這種。
-- **OAuth**：AI 打開你的 Worker 的 `/authorize` 頁，你在那裡輸入鑰匙，Worker 另外發一張有期限的通行證給 AI，鑰匙本身不會交給 AI。ChatGPT 只能用這種；claude.ai 的 connector 也支援。通行證存在你自己帳號的 KV，連線每個月至少用一次就不用重新授權。
+- **OAuth**：AI 打開你的 Worker 的 `/authorize` 頁，你在那裡輸入鑰匙，Worker 另外發一張有期限的通行證給 AI，鑰匙本身不會交給 AI。ChatGPT 只能用這種；claude.ai 的 connector 也支援。通行證存在你自己帳號的 KV，連線每 90 天至少用一次就不用重新授權。
 
 兩種都要先在 Worker 設好鑰匙。沒設鑰匙時，授權頁和 `/mcp` 都會拒絕。換了鑰匙之後，用舊鑰匙授權的 OAuth 連線全部失效，要重新授權。

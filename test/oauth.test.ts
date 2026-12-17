@@ -236,3 +236,22 @@ test("其他路徑回 404", async () => {
   const { call } = setup();
   assert.equal((await call("/")).status, 404);
 });
+
+test("OAuth 連線 90 天內用過就不會斷，超過 90 天沒用才要重新授權", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2027, 0, 1) });
+  const passDays = (days: number) => t.mock.timers.tick(days * 86_400_000);
+
+  const { call } = setup();
+  let tokens = await authorize(call);
+  // 用戶端註冊只在過半之後才續期，中間插一段短的，註冊才有機會比授權先過期。
+  for (const idleDays of [89, 44, 89]) {
+    passDays(idleDays);
+    const refreshed = await refresh(call, tokens);
+    assert.equal(refreshed.status, 200, `閒置 ${idleDays} 天：${await refreshed.clone().text()}`);
+    tokens = { ...tokens, ...((await refreshed.json()) as typeof tokens) };
+  }
+
+  const unused = await authorize(call);
+  passDays(91);
+  assert.equal((await refresh(call, unused)).status, 400);
+});
