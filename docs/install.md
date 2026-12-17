@@ -76,6 +76,26 @@ ChatGPT 要在網頁版加，而且不是每個方案都能加。OpenAI 的說�
 
 sokaglobal 的《新人間革命》中文版只有第 30 卷，不是全套，所以也只查得到第 30 卷。
 
+## 更新到新版
+
+平常不用更新。遇到下面「卡住了？」寫著要更新的問題，或想用新功能時再做，大約 5 分鐘，要用電腦。
+
+你的網址、鑰匙、已經抓好的資料都會留著，Claude 和 ChatGPT 那邊也不用重新設定。
+
+1. **下載新版**：點[這個連結](https://github.com/cades/sgi-sources/archive/refs/heads/main.zip)，會下載一個 zip 檔。解壓縮後打開資料夾，一直點進去，直到看見 `src` 資料夾和 `package.json`。
+2. **打開你自己的那一份**：登入 [GitHub](https://github.com)，點右上角頭像 → **Repositories**，點第 1 步部署時建立的那個 repo（沒改過的話叫 `sgi-sources`，比較早安裝的可能叫 `sgi-mcp`）。網址裡要是**你的** GitHub 帳號，不是 `cades`。
+3. 點檔案列表上方的 **Add file** → **Upload files**。
+4. 回到剛才解壓縮的資料夾，**除了 `test` 以外全部選起來**，拖進 GitHub 的頁面。`test` 用不到，而且 GitHub 一次最多只能上傳 100 個檔案。
+5. 等檔案跑完，看一下列出來的檔名：要像 `src/index.ts`，不能是 `sgi-sources-main/src/index.ts`。是後者的話，表示拖到外面那層資料夾了，重新整理頁面再拖一次。
+6. 拉到最下面，選 **Commit directly to the `main` branch**，按 **Commit changes**。
+7. Cloudflare 會自動重新部署，大約 1～2 分鐘。回到 repo 的首頁，檔案列表上方的黃點變成綠色勾勾，就更新好了。
+
+出現紅色叉叉表示這次沒有更新成功，原本的版本會繼續運作，不會壞掉。到 [這裡](https://github.com/cades/sgi-sources/issues) 開一個 issue，附上截圖。
+
+不要用「再按一次第 1 步的部署按鈕」來更新：那個按鈕是用來裝新的一份，不是更新原本那份。
+
+用指令部署的人，看 [mcp.md 的「更新到新版」](mcp.md#更新到新版)。
+
 ## 卡住了？
 
 | 狀況 | 怎麼辦 |
@@ -84,7 +104,7 @@ sokaglobal 的《新人間革命》中文版只有第 30 卷，不是全套，�
 | 想換鑰匙 | 第 3 步改成新的；Claude 那邊的 connector 刪掉重加。ChatGPT 的連線會自動失效，重新連線時輸入新鑰匙 |
 | 授權頁說「鑰匙不對」 | 貼的跟第 3 步設的不一樣，按「再試一次」重貼 |
 | 授權頁說「還沒設鑰匙」 | 先做第 3 步 |
-| 授權頁按「允許」沒反應，再按一次變成「無法授權」 | 2026-12-18 之前部署的版本有這個問題。Claude 改用 API key（第 4 步）就能接；ChatGPT 只能用 OAuth，要先更新成新版 |
+| 授權頁按「允許」沒反應，再按一次變成「無法授權」 | 2026-12-18 之前部署的版本有這個問題。Claude 改用 API key（第 4 步）就能接；ChatGPT 只能用 OAuth，要先[更新到新版](#更新到新版) |
 | 查不到池田先生的文章 | 剛裝好的 7 小時內是正常的，等索引建完；或直接貼文章網址請它讀 |
 | 部署失敗或畫面跟上面寫的不一樣 | 到 [這裡](https://github.com/cades/sgi-sources/issues) 開一個 issue，附上截圖 |
 
