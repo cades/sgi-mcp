@@ -1,3 +1,4 @@
+import type { McpServer } from "@modelcontextprotocol/server";
 import { memorySkillFiles, type SkillCatalog, SkillsExtension } from "@modelcontextprotocol/server/ext/skills";
 import WORKFLOWS from "../guide/workflows.md?raw";
 
@@ -70,4 +71,13 @@ let catalog: Promise<SkillCatalog> | undefined;
 /** Built on first use: Workers do not allow this async work at global scope. */
 export function skillCatalog(): Promise<SkillCatalog> {
   return (catalog ??= SkillsExtension.load(memorySkillFiles(skillFiles()), { strict: true }));
+}
+
+/** Skills are an extra: when they cannot be served, the server still answers with its tools. */
+export async function attachSkills(server: McpServer, load: () => Promise<SkillCatalog> = skillCatalog): Promise<void> {
+  try {
+    (await load()).attach(server);
+  } catch (error) {
+    console.error("MCP skills are not served:", error);
+  }
 }

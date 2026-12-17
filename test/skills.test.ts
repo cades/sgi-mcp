@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createMcpHandler } from "@modelcontextprotocol/server";
 import { memorySkillFiles, SkillsExtension } from "@modelcontextprotocol/server/ext/skills";
 import worker from "../src/index.ts";
-import { section, skillCatalog, skillFiles, skillMarkdown, SKILLS } from "../src/skills.ts";
+import { createServer } from "../src/server.ts";
+import { attachSkills, section, skillCatalog, skillFiles, skillMarkdown, SKILLS } from "../src/skills.ts";
 import { memoryKv } from "./memory-kv.ts";
 
 const NAMES = ["verify-quote", "gosho-study", "explain-term", "ikeda-guidance"];
@@ -74,4 +76,34 @@ test("worker lists and serves the skills", async () => {
 
 test("skills need the key too", async () => {
   assert.equal((await rpc("skills/list", {}, null)).status, 401);
+});
+
+test("worker serves one skill by uri", async () => {
+  const { result } = await rpc("skills/get", { uri: "skill://verify-quote/SKILL.md" });
+  assert.equal(result.skill.frontmatter.name, "verify-quote");
+});
+
+test("tools keep working when the skills fail to load", async (t) => {
+  const logged = t.mock.method(console, "error", () => {});
+  const handler = createMcpHandler(async () => {
+    const server = createServer(async () => "");
+    await attachSkills(server, () => Promise.reject(new Error("broken SKILL.md")));
+    return server;
+  });
+  const post = async (method: string, params: Record<string, unknown>) => {
+    const response = await handler.fetch(
+      new Request("https://sgi-mcp.example.workers.dev/mcp", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-06-18" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      }),
+    );
+    const data = (await response.text()).split("\n").find((line) => line.startsWith("data: "))!;
+    return JSON.parse(data.slice("data: ".length)).result;
+  };
+  const tools = await post("tools/list", {});
+  assert.deepEqual(tools.tools.map((tool: { name: string }) => tool.name), ["search", "read", "define"]);
+  const init = await post("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
+  assert.equal(init.capabilities.extensions, undefined);
+  assert.equal(logged.mock.callCount(), 2);
 });
