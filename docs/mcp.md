@@ -56,6 +56,18 @@ repo 叫 `sgi-sources`，裡面的 Worker 叫 `sgi-mcp`，因為它就是這個�
 
 在網頁加好之後，手機 App 也能用。Claude Code 和 Claude Desktop 可以用下一節的 `claude mcp add`，網址換成 Worker 的網址。
 
+### 更新到新版
+
+在當初 `git clone` 的資料夾裡：
+
+```sh
+git pull
+npm install
+npx cf deploy
+```
+
+網址、鑰匙、D1 裡的索引、OAuth 連線都會留著。用 Deploy to Cloudflare 按鈕裝的人，照[安裝說明](install.md#更新到新版)做。
+
 ## 在自己電腦上跑
 
 ```sh

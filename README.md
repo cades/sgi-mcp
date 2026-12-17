@@ -85,7 +85,7 @@ sokaglobal 和 daisakuikeda 沒有能用的站內搜尋，要先把頁面抓下�
 
 | 文件 | 給誰看 |
 |---|---|
-| [安裝說明](docs/install.md) | 不會寫程式，想裝 MCP 版 |
+| [安裝說明](docs/install.md) | 不會寫程式，想裝或更新 MCP 版 |
 | [MCP 版說明](docs/mcp.md) | 想看工具和指令、用指令部署、接其他 AI |
 | [skill 版說明](docs/skill.md) | 用 Claude Code、Codex，不想架 Worker |
 | [運作原理](docs/how-it-works.md) | 想知道程式怎麼跑，或要改程式 |
